@@ -236,6 +236,27 @@ body.ingame header .wrap{padding-top:10px;padding-bottom:10px}body.ingame header
 .fbsum{white-space:pre-wrap;font:12px/1.4 "IBM Plex Mono",monospace;background:var(--bg);padding:8px;border-radius:6px;max-height:200px;overflow:auto}
 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:6px;border:2px solid var(--rust);background:var(--rust);color:#fff;text-decoration:none;font:600 15px Barlow,sans-serif}
 </style>
+
+<style>
+.phasebar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:16px;position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 0}
+.phasebar button{min-height:42px;padding:6px 12px;border-width:2px}.phasebar button small{font-size:11px;opacity:.55;margin-right:6px}.phasebar button.on{background:var(--rust);border-color:var(--rust);color:#fff}.phasebar button.done{opacity:.6}.phasebar button:disabled{opacity:.35}.pbar-sep{opacity:.4;font-weight:900}
+@media(max-width:700px){.phasebar{flex-wrap:nowrap;overflow-x:auto}.phasebar button{flex:none}}
+.phasego-row{margin:20px 0}.phasego{min-width:240px}
+.mgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));margin:12px 0}.mgrid h3{font-size:22px}.mgrid p{margin:4px 0}
+.trends h3{font-size:22px}.trow{display:grid;grid-template-columns:120px minmax(0,1fr) 60px;gap:10px;align-items:end;margin:6px 0}.tbars{display:flex;align-items:flex-end;gap:4px;height:40px}.tbars i{flex:1;background:var(--steel);border-radius:3px 3px 0 0;min-height:4px}
+.mainbout{border:3px solid var(--rust);margin-bottom:12px}.mainbout h3{font-size:24px}.pick{display:grid;gap:8px;margin-top:8px}.pick button{display:flex;flex-direction:column;align-items:flex-start;text-align:left}.pick small{font-weight:400;font-size:13px;opacity:.85}
+.prow{margin-bottom:8px}.pr-top{margin-bottom:6px}.jobs button{min-height:40px;padding:6px 10px;font-size:14px}.styles{margin-top:6px}.styles .mini{min-height:32px}
+.esum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 16px}.esum div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}.esum span{display:block;font-size:13px;color:var(--mute)}.esum b{font:900 32px "Big Shoulders Stencil Display",sans-serif}
+.rep{margin-bottom:12px}.rep.win{border-left:8px solid var(--steel)}.rep.loss{border-left:8px solid var(--rust)}.rep.dead{border-left:8px solid var(--bad);opacity:.85}.rhead{display:flex;justify-content:space-between;gap:10px;align-items:center}.rhead h3{font-size:24px}.rres{font:900 24px "Big Shoulders Stencil Display",sans-serif}.rep.win .rres{color:var(--steel)}.rep.loss .rres,.rep.dead .rres{color:var(--bad)}
+.rep h4{margin:12px 0 6px;font-size:15px}.rstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:10px 0}.rstats div{background:var(--bg);border-radius:8px;padding:6px 8px}.rstats span{display:block;font-size:12px;color:var(--mute)}.rstats b{font-size:18px}
+.xr small{font-weight:400;color:var(--mute);margin-left:4px;font-size:11px}.rep .xr b{white-space:nowrap}.rep .xr{grid-template-columns:96px minmax(0,1fr) auto}.nw.lite{background:light-dark(#efe2cf,#3a2a22);color:var(--ink);font-size:15px;padding:6px 12px}
+.wl{margin:4px 0 8px;padding-left:20px}.wl li{margin:2px 0}.wl .w3{color:var(--bad);font-weight:700}.wl .w2{color:var(--rust);font-weight:600}.wl .w1{color:var(--mute)}
+.rlog summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}.rlog div{max-height:260px;overflow:auto;font:12px/1.45 "IBM Plex Mono",monospace}.rlog p{margin:0 0 3px}
+.rgrid2{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.msg.more{cursor:pointer;position:relative}.msg.more::after{content:'▼';position:absolute;right:14px;bottom:8px;font-size:14px;animation:bob .8s infinite}@keyframes bob{50%{transform:translateY(3px)}}
+.loglist{max-height:60vh;overflow:auto;font:13px/1.5 "IBM Plex Mono",monospace}.loglist p{margin:0 0 4px}.loglist .injury{color:var(--rust);font-weight:600}.loglist .death{color:var(--bad);font-weight:700}.loglist .move{font-weight:700}.loglist .sys{color:var(--steel)}
+.up{color:var(--steel)}
+</style>
 <script>
 // F.I.G.H.T. combat engine: body sim, layered armor, learn-by-doing XP, careers, memory.
 // All numbers are placeholder tuning values in CE-style units (sharp: mm RHA, blunt: MPa).
@@ -251,7 +272,7 @@ var E = (function () {
   // ---------- body ----------
   const BODY = [
     { id: 'head', name: 'head', cov: .08, hp: 22, bone: 20, boneName: 'skull', organs: [['brain', 'brain', 10, true]] },
-    { id: 'neck', name: 'neck', cov: .03, hp: 14, bone: 12, boneName: 'spine', bleedMul: 2.4, organs: [['throat', 'windpipe', 12, true]], organChance: .3 },
+    { id: 'neck', name: 'neck', cov: .03, hp: 14, bone: 12, boneName: 'spine', bleedMul: 2.4, organs: [['throat', 'windpipe', 12, true]], organChance: .15 },
     { id: 'torso', name: 'torso', cov: .36, hp: 40, bone: 28, boneName: 'ribs', organs: [['heart', 'heart', 12, true], ['lungs', 'lungs', 20, false], ['gut', 'gut', 20, false]] },
     { id: 'larm', name: 'left arm', cov: .09, hp: 24, bone: 20, boneName: 'humerus', limb: 'arm', side: 'l' },
     { id: 'rarm', name: 'right arm', cov: .09, hp: 24, bone: 20, boneName: 'humerus', limb: 'arm', side: 'r' },
@@ -267,7 +288,7 @@ var E = (function () {
 
   function newBody(endu) {
     const b = {};
-    const m = (0.85 + endu * 0.003) * 1.35;
+    const m = 1.35; // every body is the same meat, whatever the level
     for (const p of BODY) {
       const hp = Math.round(p.hp * m);
       b[p.id] = { hp, max: hp, base: hp, bone: p.bone, boneMax: p.bone, fractured: false, oldFracture: false, gone: false, mangled: false, crippled: false, scars: 0, organs: {} };
@@ -360,6 +381,7 @@ var E = (function () {
     { n: 'Miner', sk: { heavy: 4, toughness: 5 }, at: { end: 2 }, w: ['blunt'] },
     { n: 'Butcher', sk: { aggressive: 5, heavy: 3, toughness: 2 }, at: { str: 1 }, w: ['blade'] },
   ];
+  for (const w of WEAPONS) if (w.cls === 'blunt') w.dmg = Math.round(w.dmg * .8 * 10) / 10; // blunt tuning
   const QUIRKS = {
     coward: ['Coward', 'Yields early and often.'], ironwill: ['Iron will', 'Never yields.'], glassjaw: ['Glass jaw', 'Gets dazed easily.'],
     showoff: ['Showoff', 'Works the crowd: fills the crowd meter faster.'], bloodthirsty: ['Bloodthirsty', 'Will never show mercy.'], loyal: ['Loyal', 'Fed willingly: worth double to the champion.'],
@@ -446,8 +468,9 @@ var E = (function () {
     const lungs = B.torso.organs.lungs, thr = B.neck.organs.throat;
     const breathing = clamp(Math.min(lungs.hp / lungs.max, thr.hp / thr.max), 0, 1);
     let pain = 0;
-    for (const p of BODY) { const b = B[p.id]; const w = p.id === 'torso' ? 1.2 : p.id === 'head' ? 1 : .6; pain += (b.gone ? .25 : (1 - Math.max(0, b.hp) / b.max) * .35 * w) + (b.fractured ? .14 : 0); }
-    pain *= (1 - sk(f, 'toughness') * .025) * (1 - (f.end - 50) / 250) * (hasMut(f, 'painless') ? .5 : 1) * (f.corrupt ? .3 : 1);
+    const th = ignoreBelow(f);
+    for (const p of BODY) { const b = B[p.id]; const w = p.id === 'torso' ? 1.2 : p.id === 'head' ? 1 : .6; const wound = 1 - Math.max(0, b.hp) / b.max; pain += (b.gone ? .25 : Math.max(0, wound - th) / (1 - th) * .35 * w) + (b.fractured ? .14 : 0); }
+    pain *= (hasMut(f, 'painless') ? .5 : 1) * (f.corrupt ? .3 : 1);
     const brain = B.head.organs.brain, heart = B.torso.organs.heart;
     const cons = clamp(1 - pain * .55 - Math.max(0, 100 - f.blood) / 100 * 1.25 - (1 - brain.hp / brain.max) * .8 - (1 - breathing) * .5 - (1 - heart.hp / heart.max) * .75 - (f.shock || 0), 0, 1);
     return { moving, manip, leftArm: la, rightArm: ra, breathing, pain, cons };
@@ -464,7 +487,11 @@ var E = (function () {
     const encF = e.r <= .5 ? 1 : 1 + (e.r - .5) * 1.3;
     return w.speed * encF / (.55 + .45 * c.moving) * (1 - (f.agi - 50) * .003) / (.6 + .4 * c.cons);
   }
-  function targetMod(partId) { return clamp(.5 + PART[partId].cov * 2.2, .5, 1.25); }
+  // Kenshi-style toughness: resistance, shrugging off minor wounds, staying up longer
+  function dmgRes(f) { return clamp(-.2 + f.skills.toughness.lvl * .006, -.2, .4); }
+  function ignoreBelow(f) { return clamp(.05 + f.skills.toughness.lvl * .0035, .05, .4); }
+  function koPoint(f) { return clamp(.22 - f.skills.toughness.lvl * .0014, .08, .22); }
+  function targetMod(partId) { return partId === 'neck' ? .35 : clamp(.5 + PART[partId].cov * 2.2, .5, 1.25); }
   function hitChance(att, def, partId) {
     const w = weaponOf(att), dw = weaponOf(def), ca = caps(att), cd = caps(def), e = encumbrance(def);
     let p = .62 + (sk(att, att.stance || 'aggressive') - sk(def, 'guarded') * .7) * .025 + (att.agi - def.agi) * .0015 + (ca.manip - 1) * .45 + (1 - cd.moving) * .25 + (1 - cd.cons) * .3 + ((w.reach || 0) - (dw.reach || 0)) * .035 + Math.max(0, e.r - .4) * .3;
@@ -472,14 +499,35 @@ var E = (function () {
     if (partId) p *= targetMod(partId);
     return clamp(p, .05, .95);
   }
-  function choosePart(att, def) {
-    const s = sk(att, 'aggressive');
-    const live = BODY.filter(p => !def.body[p.id].gone);
-    const wts = live.map(p => p.cov * ((p.id === 'head' || p.id === 'neck') ? 1 + s * .05 : 1));
-    let t = R() * wts.reduce((a, b) => a + b, 0);
-    for (let i = 0; i < live.length; i++) { t -= wts[i]; if (t <= 0) return live[i].id; }
-    return 'torso';
+  // where a fighter aims on autopilot: instinct, weapon habits, reading armor, and style
+  const AIMS = {
+    untrained: { torso: .55, larm: .1, rarm: .1, head: .1, lleg: .05, rleg: .05, lhand: .015, rhand: .015, neck: .01, lfoot: .005, rfoot: .005 },
+    cut: { head: .2, neck: .1, torso: .3, rarm: .15, larm: .06, rhand: .05, lleg: .05, rleg: .05, lhand: .02, lfoot: .01, rfoot: .01 },
+    stab: { torso: .6, neck: .07, head: .07, rarm: .05, larm: .05, lleg: .06, rleg: .06, rhand: .02, lhand: .01, lfoot: .005, rfoot: .005 },
+    blunt: { head: .35, torso: .3, rarm: .12, rhand: .06, larm: .05, lleg: .05, rleg: .05, lhand: .01, lfoot: .005, rfoot: .005 },
+    pole: { torso: .35, lleg: .14, rleg: .14, head: .1, rarm: .08, larm: .07, neck: .05, lfoot: .03, rfoot: .03, lhand: .005, rhand: .005 },
+    fist: { head: .4, torso: .45, larm: .04, rarm: .04, lleg: .03, rleg: .03, neck: .01 },
+  };
+  function aimWeights(att, def) {
+    const w = weaponOf(att), habit = w === FISTS ? AIMS.fist : w.cls === 'polearm' ? AIMS.pole : AIMS[w.type];
+    const s = clamp(sk(att, 'aggressive') / 16, 0, 1), out = {};
+    for (const p of BODY) {
+      if (def.body[p.id].gone) continue;
+      let v = (AIMS.untrained[p.id] || 0) * (1 - s) + (habit[p.id] || 0) * s;
+      if (s > .2) { const L = layersFor(def, p.id), arm = L.reduce((a, l) => a + (w.type === 'blunt' ? l.blunt / 3 : l.sharp), 0); v /= 1 + arm * s * .6; } // veterans aim for the gaps
+      if (att.style === 'hunter' && (p.id === 'head' || p.id === 'neck' || p.id === 'torso')) v *= p.id === 'torso' ? 1 : 1.7;
+      if (att.style === 'cautious' && p.id === 'torso') v *= 1.4;
+      out[p.id] = v;
+    }
+    const t = Object.values(out).reduce((a, b) => a + b, 0) || 1; for (const k in out) out[k] /= t;
+    return out;
   }
+  function choosePart(att, def) {
+    const W = aimWeights(att, def); let t = R();
+    for (const k in W) { t -= W[k]; if (t <= 0) return k; }
+    return Object.keys(W)[0] || 'torso';
+  }
+
 
   // ---------- XP ----------
   function addXp(f, s, amt, fight) {
@@ -509,7 +557,7 @@ var E = (function () {
     F.xpMult.set(b, clamp(1 + (avgLvl(a) - avgLvl(b)) * .15, .5, 2.5));
     if (opts.xpScale) for (const f of [a, b]) F.xpMult.set(f, F.xpMult.get(f) * opts.xpScale);
     F.noDeath = !!opts.noDeath; F.protect = opts.protect || [];
-    F.hype = new Map([[a, 0], [b, 0]]); F.stat = new Map([[a, { heavy: 0, breaks: 0, head: 0, filled: 0 }], [b, { heavy: 0, breaks: 0, head: 0, filled: 0 }]]);
+    F.hype = new Map([[a, 0], [b, 0]]); const st0 = () => ({ heavy: 0, breaks: 0, head: 0, filled: 0, swings: 0, hits: 0, dealt: 0, taken: 0, crits: 0, dodged: 0, blocked: 0 }); F.stat = new Map([[a, st0()], [b, st0()]]);
     a.stim = b.stim = 0; a.crowdBlade = b.crowdBlade = false; a.down = b.down = false;
     const bf = opts.buffs || {};
     if (bf.hype) for (const f of [a, b]) if (bf.hype[f.id]) F.hype.set(f, bf.hype[f.id]);
@@ -539,7 +587,7 @@ var E = (function () {
   function bleedTick(F, f, dt) {
     f.shock = Math.max(0, (f.shock || 0) - .02 * dt);
     if (f.bleed <= 0) return;
-    f.blood -= f.bleed * dt * .4 * (hasMut(f, 'irongut') ? .6 : 1);
+    f.blood -= f.bleed * dt * .4 * (hasMut(f, 'irongut') ? .6 : 1) * clamp(1.25 - f.end / 200, .75, 1.25);
     f.bleed = Math.max(0, f.bleed * (1 - .012 * dt) - .02 * dt);
     if (f.blood <= 30 && !f.dead) { die(F, f, 'bleeds out'); }
   }
@@ -607,8 +655,9 @@ var E = (function () {
     ['lockdown', 'Lockdown', 'heavy', 'boss', 0, 1.9, -.1, 1.4, 'stun2', null, "The Warden's signature. Stuns for two turns."],
   ].map(a => ({ id: a[0], name: a[1], st: a[2], pool: a[3], unlock: a[4], pow: a[5], hit: a[6], pen: a[7], fx: a[8], aim: a[9], desc: a[10] }));
   const MOVE = Object.fromEntries(MOVES.map(m => [m.id, m]));
+  for (const id of ['execution', 'skullcrack', 'impale', 'skullbreaker']) { MOVE[id].finisher = true; MOVE[id].desc += ' Finisher: only when their FIGHT bar is below half.'; }
   // combos: payoff moves that exploit a status another move set up
-  const COMBO = { execution: { on: 'slowed', mult: 2 }, lunge: { on: 'down', mult: 1.4 }, skullcrack: { on: 'down', mult: 1.2, sure: true }, impale: { on: 'down', mult: 1.5 }, shieldbash: { on: 'down', mult: 1.5 }, gutstab: { on: 'bleeding', bleed: 2.6 }, cleave: { on: 'bleeding', mult: 1.3 }, skewer: { on: 'bleeding', mult: 1.3 }, poke: { on: 'down', mult: 1.5 }, hack: { on: 'bleeding', mult: 1.2 }, kneecap: { on: 'broken', stun: true }, crusher: { on: 'broken', mult: 1.25 }, skullbreaker: { on: 'stunned', mult: 1.6 }, haymaker: { on: 'stunned', mult: 1.4 } };
+  const COMBO = { execution: { on: 'slowed', mult: 1.5 }, lunge: { on: 'down', mult: 1.4 }, skullcrack: { on: 'down', mult: 1.2, sure: true }, impale: { on: 'down', mult: 1.5 }, shieldbash: { on: 'down', mult: 1.5 }, gutstab: { on: 'bleeding', bleed: 2.6 }, cleave: { on: 'bleeding', mult: 1.3 }, skewer: { on: 'bleeding', mult: 1.3 }, poke: { on: 'down', mult: 1.5 }, hack: { on: 'bleeding', mult: 1.2 }, kneecap: { on: 'broken', stun: true }, crusher: { on: 'broken', mult: 1.25 }, skullbreaker: { on: 'stunned', mult: 1.6 }, haymaker: { on: 'stunned', mult: 1.4 } };
   const STATUSTXT = { slowed: 'slowed', down: 'knocked down', bleeding: 'bleeding', broken: 'with a broken bone', stunned: 'stunned' };
   for (const id in COMBO) { const c = COMBO[id]; MOVE[id].combo = c; MOVE[id].comboTxt = `Combo vs ${STATUSTXT[c.on]}: ${c.sure ? "can't miss" : c.bleed ? 'opens the wound' : c.stun ? 'stuns' : '×' + c.mult + ' damage'}`; }
   function status(f, s) { return s === 'slowed' ? (f.slow || 0) > 0 : s === 'down' ? !!f.down && f.stunned > 0 : s === 'stunned' ? f.stunned > 0 : s === 'bleeding' ? f.bleed > 1 : s === 'broken' ? BODY.some(p => f.body[p.id].fractured) : false; }
@@ -645,8 +694,10 @@ var E = (function () {
     for (const m of k) if (L.length < 4 && !L.includes(m.id)) L.push(m.id);
     return L.slice(0, 4).map(id => MOVE[id]);
   }
-  function blocked(f, m) {
+  const FINISHERS = ['execution', 'skullcrack', 'impale', 'skullbreaker'];
+  function blocked(f, m, o) {
     const c = caps(f);
+    if (o && m.finisher && caps(o).cons >= .5) return 'finisher: their FIGHT bar must be below half';
     if (c.manip < .04) return 'no working hands';
     if (m.st === 'quick' && c.moving < .45) return 'legs too hurt';
     if (m.st === 'heavy' && (c.manip < .5 || (weaponOf(f).twoH && Math.min(c.leftArm, c.rightArm) < .2))) return 'arms too hurt';
@@ -654,12 +705,12 @@ var E = (function () {
     if (m.aim === 'head' && caps(f).cons < .35) return 'too dazed to aim';
     return null;
   }
-  function usable(f) { const u = loadout(f).filter(m => !blocked(f, m)); return u.length ? u : [STRUGGLE]; }
+  function usable(f, o) { const u = loadout(f).filter(m => !blocked(f, m, o)); return u.length ? u : [STRUGGLE]; }
   function aiMove(f, o) {
-    const opts = usable(f);
+    const opts = usable(f, o);
     if (f.sig && (f.sigTimer || 0) >= 2 && !blocked(f, MOVE[f.sig])) return MOVE[f.sig];
     const c = caps(f);
-    const wts = opts.map(m => { let w = 1; const a = affinity(f, m.st); w *= a > 0 ? 3 : a < 0 ? .3 : 1; if (c.cons < .5 && m.st === 'guarded') w *= 2; if (o.stance === 'guarded' && m.st === 'heavy') w *= 1.6; if (o.stance === 'heavy' && m.st === 'quick') w *= 1.5; w *= .5 + (f.courage || .5) * (m.st === 'aggressive' ? 1.2 : .6); w *= .7 + m.unlock / 60; return w; });
+    const wts = opts.map(m => { let w = 1; const a = affinity(f, m.st); w *= a > 0 ? 3 : a < 0 ? .3 : 1; if (c.cons < .5 && m.st === 'guarded') w *= 2; if (o.stance === 'guarded' && m.st === 'heavy') w *= 1.6; if (o.stance === 'heavy' && m.st === 'quick') w *= 1.5; w *= .5 + (f.courage || .5) * (m.st === 'aggressive' ? 1.2 : .6); w *= .7 + m.unlock / 60; const sty = f.style; if (sty === 'cautious') w *= m.st === 'guarded' ? 2.5 : m.st === 'heavy' ? .6 : 1; else if (sty === 'reckless') w *= m.st === 'aggressive' || m.st === 'heavy' ? 2 : m.st === 'guarded' ? .3 : 1; else if (sty === 'hunter') w *= m.st === 'heavy' || m.st === 'aggressive' ? 1.3 : 1; else if (sty === 'showboat') w *= (m.combo || m.fx) ? 1.6 : 1; if (m.finisher) w *= 3; return w; });
     let t = R() * wts.reduce((a, b) => a + b, 0); for (let i = 0; i < opts.length; i++) { t -= wts[i]; if (t <= 0) return opts[i]; } return opts[0];
   }
   function initiative(f, st) { const w = weaponOf(f); return 10 - w.speed * 3 + f.agi / 12 + SM[st].init + R() * 2.5 - (1 - caps(f).moving) * 4 - Math.max(0, encumbrance(f).r - .5) * 6 - (f.slow || 0) + (hasMut(f, 'twitch') ? 3 : 0) + (f.stim > 0 ? 4 : 0) + (f.corrupt ? 2 : 0); }
@@ -683,7 +734,7 @@ var E = (function () {
     r.xp += hit ? 2 : 1;
     while (r.lvl < 10 && r.xp >= 3 + r.lvl * 2) { r.xp -= 3 + r.lvl * 2; r.lvl++; if (F && !F.quiet) F.levelUps.push([f, m.name, r.lvl]); }
   }
-  function resolveMove(f, o, id) { const m = id && (MOVE[id] || (id === 'struggle' ? STRUGGLE : null)); return m && (m === STRUGGLE || (!blocked(f, m) && known(f).includes(m))) ? m : aiMove(f, o); }
+  function resolveMove(f, o, id) { const m = id && (MOVE[id] || (id === 'struggle' ? STRUGGLE : null)); return m && (m === STRUGGLE || (!blocked(f, m, o) && known(f).includes(m))) ? m : aiMove(f, o); }
   function round(F, ma, mb, ta, tb) {
     if (F.over) return;
     F.round = (F.round || 0) + 1;
@@ -720,6 +771,7 @@ var E = (function () {
         const lungs = f.body.torso.organs.lungs; if (lungs.hp < lungs.max && !f.dead) { f.shock = (f.shock || 0) + (1 - lungs.hp / lungs.max) * .06; }
         const before = f.blood; bleedTick(F, f, 2.6); const lost = before - f.blood; if (lost >= 1 && !f.dead) { say(F, `${f.name} loses blood.`, 'injury'); ev(F, { k: 'bleed', who: f.id, amt: lost }); }
         if (f.stim > 0) f.stim--;
+        if (f.slow > 0) f.slow--;
         if ((f.gstreak || 0) >= 3) { hype(F, f, -10); say(F, `The crowd boos ${f.name} for hiding.`, 'miss'); }
         if (f.sig && f.sigTimer !== undefined) { f.sigTimer++; if (f.sigTimer === 2 && !f.dead) { const s = MOVE[f.sig]; say(F, `${f.name} is getting ready for ${s.name}...`, 'sys'); ev(F, { k: 'tell', who: f.id, name: s.name, id: s.id, st: s.st }); } }
       }
@@ -749,9 +801,10 @@ var E = (function () {
     if (f.ko) s += 1.2;
     return s;
   }
-  function boost(f) { // one feeding: a permanent power spike
-    for (const s of SKILLS) { let x = 0; for (let j = 0; j < 4; j++) x += xpFor(f.skills[s].lvl + j); addXp(f, s, x); }
-    for (const k of ['str', 'agi', 'end']) f[k] = Math.min(100, f[k] + 4);
+  function boost(f, k) { // one feeding: a permanent power spike, k scales it down for repeat feedings
+    k = k == null ? 1 : k;
+    for (const s of SKILLS) addXp(f, s, xpFor(f.skills[s].lvl) * k);
+    for (const a of ['str', 'agi', 'end']) f[a] = Math.min(100, f[a] + (R() < k ? 2 : 1));
   }
   function teach(f, id, lvl) { f.extra = f.extra || []; if (!f.extra.includes(id)) f.extra.push(id); f.mv = f.mv || {}; const r = f.mv[id] || (f.mv[id] = { lvl: 1, xp: 0 }); r.lvl = Math.max(r.lvl, lvl || 1); }
   function bestMove(f) { const ks = Object.entries(f.mv || {}).filter(([id]) => MOVE[id]).sort((a, b) => b[1].lvl - a[1].lvl || MOVE[b[0]].unlock - MOVE[a[0]].unlock); return ks.length ? { m: MOVE[ks[0][0]], lvl: ks[0][1].lvl } : null; }
@@ -786,7 +839,7 @@ var E = (function () {
     const part = targetId && !def.body[targetId].gone ? targetId : choosePart(att, def);
     const combo = !o.counter && comboOn(att, def, m) ? m.combo : null;
     const pc = combo && combo.sure ? .95 : hitChance(att, def, targetId ? part : null);
-    addXp(att, st, 2, F);
+    addXp(att, st, 2, F); if (F.stat) F.stat.get(att).swings++;
     const dm = def.move;
     const counter = () => {
       if (!o.counter && dm && (dm.fx === 'counter' || dm.fx === 'heal') && (def.gstreak || 0) <= 2 && !def.dead && def.stunned <= 0 && caps(def).manip > .1) {
@@ -795,7 +848,7 @@ var E = (function () {
       }
     };
     if (R() > pc) {
-      hype(F, att, -4);
+      hype(F, att, -4); if (F.stat) F.stat.get(def).dodged++;
       addXp(def, 'guarded', 3, F); grow(def, 'agi', 3, F); useMove(F, att, m, false);
       ev(F, { k: 'miss', who: def.id, by: att.id, part });
       say(F, `${def.name} slips the blow.`, 'miss');
@@ -804,7 +857,7 @@ var E = (function () {
     if (def.stance === 'guarded' && (def.gstreak || 0) <= 2 && !def.gear.shield && R() < .1 + affinity(def, 'guarded') * .1 + sk(def, 'guarded') * .006) {
       addXp(def, 'guarded', 3, F); useMove(F, att, m, false);
       say(F, `${def.name} parries with the ${weaponOf(def).name.toLowerCase()}.`, 'block');
-      ev(F, { k: 'block', who: def.id, by: att.id, part: 'rarm', wtype: w.type, parry: true });
+      ev(F, { k: 'block', who: def.id, by: att.id, part: 'rarm', wtype: w.type, parry: true }); if (F.stat) F.stat.get(def).blocked++;
       counter(); return false;
     }
     addXp(att, st, 3, F); grow(att, 'str', 2.5, F); useMove(F, att, m, true);
@@ -822,7 +875,7 @@ var E = (function () {
     const crit = R() < .04 + s * .004 + (st === 'aggressive' ? .04 : 0) + (w.crit || 0);
     if (crit && w.type !== 'blunt') spen *= 2;
     if (att.crowdBlade) spen *= 1.2;
-    if (crit) { dmg *= 1.3; hype(F, att, 25); if (hasMut(att, 'jaw')) { att.blood = Math.min(100, att.blood + 10); say(F, `${att.name} laps at the blood and recovers.`, 'move'); } }
+    if (crit) { dmg *= 1.3; hype(F, att, 25); if (F.stat) F.stat.get(att).crits++; if (hasMut(att, 'jaw')) { att.blood = Math.min(100, att.blood + 10); say(F, `${att.name} laps at the blood and recovers.`, 'move'); } }
     if (w !== FISTS) w.dur = Math.max(1, w.dur - .4);
     const sh = def.gear.shield;
     if (sh && sh.dur > 0 && caps(def).leftArm > .2 && R() < .08 + sk(def, 'guarded') * .022 + sh.block + (def.stance === 'guarded' ? .2 : 0) + (dm && dm.fx === 'wall' ? .15 : 0)) {
@@ -831,7 +884,7 @@ var E = (function () {
       sh.dur = Math.max(0, sh.dur - dmg * .35);
       const through = bpen / (bpen + sh.blunt * cond) * dmg * .35;
       say(F, `${def.name} catches it on the ${sh.name.toLowerCase()}${sh.dur <= 0 ? ', which splits apart' : ''}.`, 'block');
-      ev(F, { k: 'block', who: def.id, by: att.id, part: 'larm', wtype: w.type });
+      ev(F, { k: 'block', who: def.id, by: att.id, part: 'larm', wtype: w.type }); if (F.stat) F.stat.get(def).blocked++;
       if (through > 2) applyDamage(F, att, def, 'larm', 'blunt', through, false, w);
       counter(); return false;
     }
@@ -863,7 +916,7 @@ var E = (function () {
     if (m.fx === 'cripple' && !def.dead && dmg > 1) { def.slow = (def.slow || 0) + 4; def.bleed += 1.2; say(F, `${def.name} is slowed.`, 'hit'); ev(F, { k: 'slow', who: def.id, part }); }
     if (!def.dead && !def.stunned) {
       const st2 = m.fx === 'stun2' && dmg > 4, st1 = (combo && combo.stun) || (m.fx === 'stun' && dmg > 5 && R() < .55) || (m.fx === 'trip' && R() < .6) || (crit && w.type === 'blunt' && dmg > 6);
-      if (st2 || st1) { def.stunned = st2 ? 2 : 1; if (m.fx === 'trip') def.down = true; hype(F, att, 10); say(F, m.fx === 'trip' ? `${def.name} is knocked down!` : `${def.name} is stunned!`, 'hit'); ev(F, { k: 'stun', who: def.id, part }); }
+      if ((st2 || st1) && R() < clamp(1.3 - def.end / 150, .6, 1.3)) { def.stunned = st2 ? 2 : 1; if (m.fx === 'trip') def.down = true; hype(F, att, 10); say(F, m.fx === 'trip' ? `${def.name} is knocked down!` : `${def.name} is stunned!`, 'hit'); ev(F, { k: 'stun', who: def.id, part }); }
     }
     return true;
   }
@@ -872,6 +925,8 @@ var E = (function () {
   function applyDamage(F, att, def, part, mode, dmg, stab, w, bonus) {
     bonus = bonus || 1;
     if (hasMut(def, 'hide')) dmg *= .88;
+    dmg *= 1 - dmgRes(def);
+    if (F.stat && F.stat.get(att) && F.stat.get(def)) { F.stat.get(att).dealt += dmg; F.stat.get(def).taken += dmg; if (dmg >= .3) F.stat.get(att).hits++; }
     if (dmg < .3) { say(F, `No damage gets through.`, 'block'); return; }
     const p = PART[part], b = def.body[part], bm = hasMut(def, 'marrow') ? .6 : 1, sm = def.quirk === 'glassjaw' ? 1.3 : def.quirk === 'tough' ? .7 : 1;
     if (part === 'head' && F.stat) F.stat.get(att) && F.stat.get(att).head++;
@@ -891,7 +946,7 @@ var E = (function () {
       if (p.limb) {
         if ((mode === 'sharp' && !stab && R() < .5) || b.hp <= -b.max * .6) sever(F, def, part);
         else { b.mangled = true; say(F, `${def.name}'s ${p.name} is ruined and hangs useless.`, 'injury'); ev(F, { k: 'mangle', who: def.id, part }); }
-      } else if (part === 'neck') { die(F, def, 'collapses with a ruined throat'); }
+      } else if (part === 'neck') { if (b.hp <= -b.max * .6) die(F, def, 'collapses with a ruined throat'); else if (!b.torn) { b.torn = true; def.bleed += 6; def.shock = (def.shock || 0) + .15; say(F, `${def.name}'s throat is torn open. They are bleeding badly.`, 'injury'); ev(F, { k: 'organ', who: def.id, part, organ: 'throat', dmg }); } }
       else if (part === 'head' && (b.bone <= 0 || b.hp <= -b.max * .3)) { die(F, def, mode === 'blunt' ? 'drops as the skull caves in' : 'falls, head split open'); }
       else if (part === 'torso') { def.bleed += 3; say(F, `${def.name}'s torso is torn open.`, 'injury'); }
     }
@@ -931,7 +986,7 @@ var E = (function () {
     }
     for (const [f, o] of [[F.a, F.b], [F.b, F.a]]) {
       const c = caps(f);
-      if (c.cons < .22) { say(F, `${f.name} collapses.`, 'injury'); return finish(F, o, f, 'downed'); }
+      if (c.cons < koPoint(f)) { say(F, `${f.name} collapses.`, 'injury'); return finish(F, o, f, 'downed'); }
       if (caps(f).manip < .04 && caps(f).moving < .1) { say(F, `${f.name} can no longer fight.`, 'injury'); return finish(F, o, f, 'downed'); }
     }
     // yielding
@@ -1016,7 +1071,7 @@ var E = (function () {
     const w = weaponOf(f), c = caps(f), e = encumbrance(f);
     return { base: w.speed, load: e.r <= .5 ? 1 : 1 + (e.r - .5) * 1.3, legs: 1 / (.55 + .45 * c.moving), agi: 1 - (f.agi - 50) * .003, daze: 1 / (.6 + .4 * c.cons), total: interval(f) };
   }
-  return { PERKS, unseed, QUIRKS, MUTS, hasMut, COMBO, comboOn, status, MOVES, MOVE, STRUGGLE, FXTXT, BOSS_SIG, poolOf, known, poolMoves, loadout, blocked, usable, aiMove, mvLvl, teach, bestMove, knows, fits, BOSSES, genBoss, surge, severity, boost, STANCES, SM, AFF, affinity, round, autoRound, initiative, NAMES: FIRST, effects, swingParts, setSeed, R, ri, pick, clamp, BODY, PART, GROUPS, WEAPONS, ARMOR, SHIELDS, SKILLS, inst, condLabel, price, genFighter, fullName, caps, encumbrance, interval, hitChance, targetMod, weaponOf, layersFor, newFight, step, nextActor, enemySpares, heal, repairAll, adapt, train, xpFor, avgLvl, totalXp, addXp, uid };
+  return { aimWeights, dmgRes, ignoreBelow, koPoint, FINISHERS, PERKS, unseed, QUIRKS, MUTS, hasMut, COMBO, comboOn, status, MOVES, MOVE, STRUGGLE, FXTXT, BOSS_SIG, poolOf, known, poolMoves, loadout, blocked, usable, aiMove, mvLvl, teach, bestMove, knows, fits, BOSSES, genBoss, surge, severity, boost, STANCES, SM, AFF, affinity, round, autoRound, initiative, NAMES: FIRST, effects, swingParts, setSeed, R, ri, pick, clamp, BODY, PART, GROUPS, WEAPONS, ARMOR, SHIELDS, SKILLS, inst, condLabel, price, genFighter, fullName, caps, encumbrance, interval, hitChance, targetMod, weaponOf, layersFor, newFight, step, nextActor, enemySpares, heal, repairAll, adapt, train, xpFor, avgLvl, totalXp, addXp, uid };
 })();
 if (typeof module !== 'undefined') module.exports = E;
 
@@ -1028,13 +1083,13 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 let R = Math.random;
 const ARENAS = [
   { n: 'The Holding Pen', d: 'The tutorial. Bare hands only, weak opponents, small rewards. Nobody dies in the Pen.', purse: 5, bouts: 3, cost: 0, tut: true },
-  { n: 'The Rust Pit', d: 'First-timers swinging whatever they found.', purse: 24, bouts: 2, cost: 25 },
-  { n: 'Scrap Yard', d: 'Regulars with a few wins and a few scars.', purse: 38, bouts: 2, cost: 55 },
-  { n: 'Cell Block Nine', d: 'Career fighters in salvaged armor.', purse: 56, bouts: 2, cost: 95 },
-  { n: 'The Furnace', d: 'Veterans. Expect plate and old grudges.', purse: 80, bouts: 2, cost: 150 },
-  { n: "Warden's Ring", d: 'Win here and you go home tonight.', purse: 120, bouts: 2, cost: 230 },
+  { n: 'The Rust Pit', d: 'First-timers swinging whatever they found.', purse: 18, bouts: 2, cost: 25 },
+  { n: 'Scrap Yard', d: 'Regulars with a few wins and a few scars.', purse: 28, bouts: 2, cost: 55 },
+  { n: 'Cell Block Nine', d: 'Career fighters in salvaged armor.', purse: 42, bouts: 2, cost: 95 },
+  { n: 'The Furnace', d: 'Veterans. Expect plate and old grudges.', purse: 60, bouts: 2, cost: 150 },
+  { n: "Warden's Ring", d: 'Win here and you go home tonight.', purse: 90, bouts: 2, cost: 230 },
 ];
-const KEY = 'fight-proto-v6', MAXSTABLE = 5;
+const KEY = 'fight-proto-v7', MAXSTABLE = 5;
 const tierOf = i => Math.max(0, i - 1);
 const TIPS = [
   '<b>Bout 1: pick your moves.</b> Each fighter brings 4 moves. Every move has a stance: Quick strikes first, Aggressive hits harder but leaves you open, Guarded dodges and counters, Heavy strikes last but hits hardest. Your opponent picks at the same time.',
@@ -1050,7 +1105,7 @@ function newRun(keep, opts) {
   const records = keep && G ? G.records : {};
   const runs = keep && G ? G.runs + 1 : 1;
   const school = {};
-  G = { scrap: 30 + (up('stash') ? 40 : 0), deadline: 75 + (up('time') ? 15 : 0), mutPick: [], buffs: {}, event: null, obj: null, stable: [], fallen: [], retired: [], bench: [], fed: [], inv: [], arena: 0, bout: 0, day: 1, arenaDay: 0, recover: 0, champ: null, champs: [], rep: { mercy: 0, blood: 0 }, records, runs, school, yieldPol: 'hurt', vendor: [], offers: [], screen: 'champ', draft: [], over: false };
+  G = { scrap: 30 + (up('stash') ? 40 : 0), deadline: 58 + (up('time') ? 12 : 0), mutPick: [], buffs: {}, event: null, obj: null, stable: [], fallen: [], retired: [], bench: [], fed: [], inv: [], arena: 0, bout: 0, day: 1, arenaDay: 0, recover: 0, champ: null, champs: [], rep: { mercy: 0, blood: 0 }, records, runs, school, yieldPol: 'hurt', vendor: [], offers: [], screen: 'champ', draft: [], over: false };
   G.diff = opts.diff || 'normal'; G.daily = opts.daily || null; G.place = 'ring'; G.loot = [];
   G.deadline += dif().dl;
   G.boss = adjust(E.genBoss(0, 0), dif().boss);
@@ -1157,7 +1212,7 @@ function benchActions(f) {
   const best = E.bestMove(f), teachable = [...new Set([...E.known(f).map(m => m.id), ...Object.keys(f.mv || {}).filter(id => E.MOVE[id])])].map(id => E.MOVE[id]);
   return `<div class="bench"><p class="row"><button class="go" data-feed="${f.id}">Feed to ${esc(G.champ.name)}</button></p>
   <p class="small muted">Heals your champion ${feedDays(f)} day${feedDays(f) > 1 ? 's' : ''} and passes on a share of their skill${best ? `, plus their best move: <b>${esc(best.m.name)}</b> (Lv ${best.lvl})` : ''}.</p>
-  ${teachable.length ? `<div class="row"><select data-tm="${f.id}">${teachable.map(m => `<option value="${m.id}">${esc(m.name)} · ${STW[m.st]} · Lv ${E.mvLvl(f, m.id)}</option>`).join('')}</select><select data-tmto="${f.id}">${allF().map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><button data-teach="${f.id}">Teach · 1 day</button></div><p class="small muted">The student can use it whenever their weapon fits the move.</p>` : ''}</div>`;
+  ${teachable.length ? `<div class="row"><select data-tm="${f.id}">${teachable.map(m => `<option value="${m.id}">${esc(m.name)} · ${STW[m.st]} · Lv ${E.mvLvl(f, m.id)}</option>`).join('')}</select><select data-tmto="${f.id}">${allF().map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><button data-teach="${f.id}" ${G.scrap < 10 ? 'disabled' : ''}>Teach · 10 scrap</button></div><p class="small muted">The student can use it whenever their weapon fits the move.</p>` : ''}</div>`;
 }
 const bossReady = () => G.bout >= ARENAS[G.arena].bouts;
 const lvl100 = f => Math.round(E.SKILLS.reduce((a, k) => a + f.skills[k].lvl, 0) / 6);
@@ -1194,7 +1249,7 @@ const UPGRADES = [
   { id: 'stash', n: 'Hidden stash', d: 'Start each run with 40 more scrap.', cost: 2 },
   { id: 'infirmary', n: 'Infirmary', d: 'Your champion recovers 1 day faster from every loss.', cost: 3 },
   { id: 'contacts', n: 'Scrapper contacts', d: 'The Scrapper stocks 8 items at 15% off.', cost: 3 },
-  { id: 'time', n: 'Bribed clerk', d: 'The Warden gives you 15 more days.', cost: 3 },
+  { id: 'time', n: 'Bribed clerk', d: 'The Warden gives you 12 more days.', cost: 3 },
   { id: 'recruiter', n: 'Recruiter', d: 'Holding Pen recruits are no longer green.', cost: 4 },
   { id: 'trainer', n: 'Yard trainer', d: 'Draftees join with +6 in every stance.', cost: 4 },
 ];
@@ -1251,7 +1306,7 @@ function eventView(ev) {
     guard: [`A guard leans on your cell bars. For 30 scrap, something unpleasant ends up in <b>${esc(G.boss ? G.boss.name : 'the boss')}</b>'s food before your fight.`, [['Pay · 30 scrap', G.scrap >= 30], ['Refuse', true]]],
     medic: [`The infirmary medic offers to sneak <b>${esc(C.name)}</b> some real painkillers.`, [['Pay · 20 scrap (2 days faster)', G.scrap >= 20], ['Refuse', true]]],
     stims: [`A dealer is selling stims behind the laundry.`, [['Buy one · 15 scrap (your next fighter starts stimmed)', G.scrap >= 15], ['Pass', true]]],
-    junk: [`A fresh load of junk gets dumped in the yard.`, [['Dig through it', true], ['Dig deep · costs a day', true]]],
+    junk: [`A fresh load of junk gets dumped in the yard.`, [['Dig through it', true], ['Pay a guard to dig deep · 12 scrap', G.scrap >= 12]]],
     preacher: [`Sister Vey preaches in the yard about sacrifice and hunger.`, [[`Listen (${esc(C.name)} learns patience)`, true], ['Heckle her (the crowd will love your next fight)', true]]],
     riot: [`A riot breaks out in the yard. Everyone has to pick a side.`, [['Side with the guards · +25 scrap', true], ['Side with the inmates · a veteran asks to join you', true], ['Keep your head down', true]]],
     challenge: [`A cellmate challenges <b>${esc(C.name)}</b> to a fistfight behind the showers.`, [['Accept (XP and 15 scrap, might cost a recovery day)', !G.recover], ['Decline', true]]],
@@ -1276,7 +1331,7 @@ function doEvent(i) {
   else if (ev.id === 'junk') {
     const cap = i ? 60 : 16, pool = [...E.WEAPONS, ...E.ARMOR.slice(1), ...E.SHIELDS].filter(x => !x.craft && x.val <= cap && x.val >= (i ? 20 : 0));
     const it = E.inst(E.pick(pool), undefined, i ? .5 : .1); G.loot.push(it); m = 'Something glints in the pile.';
-    if (i) { const ms = []; dayPass(ms); m += ' ' + ms.join(' '); }
+    if (i) G.scrap -= 12;
   } else if (ev.id === 'preacher') {
     if (!i) { E.addXp(C, 'guarded', E.xpFor(C.skills.guarded.lvl) * 3); m = `${esc(C.name)} listens. Guarded ${C.skills.guarded.lvl}.`; } else { G.buffs.hype = 40; m = 'The yard laughs. The crowd will be on your side next fight.'; }
   } else if (ev.id === 'riot') {
@@ -1304,7 +1359,7 @@ const RECIPES = [['Aluminum bat', 'Shiv', 'Nail bat', 'Bleeds on every hit.'], [
 const priceOf = it => Math.max(1, Math.round(E.price(it) * (up('contacts') ? .85 : 1)));
 function workbench() {
   const has = n => G.inv.some(i => i.name === n);
-  return `<h2>Workbench</h2><p class="small muted">Lash two pieces of junk from your lockup together. 5 scrap.</p>${RECIPES.map((r, i) => `<div class="item"><div><b>${esc(r[2])}</b> <span class="muted small">= ${esc(r[0])} + ${esc(r[1])}</span><div class="small muted">${esc(r[3])}</div></div><button data-craft="${i}" ${has(r[0]) && has(r[1]) && G.scrap >= 5 ? '' : 'disabled'}>Craft</button></div>`).join('')}`;
+  return `<h2>Workbench</h2><p class="small muted">Lash two pieces of junk from your lockup together. 10 scrap.</p>${RECIPES.map((r, i) => `<div class="item"><div><b>${esc(r[2])}</b> <span class="muted small">= ${esc(r[0])} + ${esc(r[1])}</span><div class="small muted">${esc(r[3])}</div></div><button data-craft="${i}" ${has(r[0]) && has(r[1]) && G.scrap >= 10 ? '' : 'disabled'}>Craft</button></div>`).join('')}`;
 }
 
 
@@ -1375,7 +1430,7 @@ function render() {
   else if (view === 'yard') renderYard();
   else if (view === 'codex') $('#app').innerHTML = renderCodex() + '<p><button data-act="title">Back</button></p>';
   else {
-    if (G.over && G.screen !== 'results') G.screen = 'end';
+    if (G.over && !(G.screen === 'hub' && G.phase === 'evening')) G.screen = 'end';
     if (G.screen === 'champ') renderChamp(); else if (G.screen === 'draft') renderDraft(); else if (G.screen === 'fight') renderFight(true); else if (G.screen === 'end') renderEnd(); else if (G.screen === 'results') renderResults(); else renderHub();
   }
   document.body.classList.toggle('ingame', view === 'game');
@@ -1456,7 +1511,7 @@ function startFight(fid) {
   G.buffs.hype = 0; G.buffs.stim = false; if (bossFight) G.buffs.drug = false;
   F = E.newFight(me, foe, { yieldPolicy: pol, rep: G.rep, playerSide: me, xpScale: A.tut ? .4 : 0, noDeath: A.tut, protect: [G.champ.id], buffs });
   if (A.tut) intro.push('Holding Pen rules: bare hands, and the guards step in before anyone dies.');
-  F.pre = { sk: JSON.parse(JSON.stringify(me.skills)), str: me.str, agi: me.agi, end: me.end };
+  F.pre = snapPre(me);
   for (const s of intro) if (s) F.log.push({ t: 0, s, k: 'sys' });
   evShown = F.ev.length; logShown = 0; playing = false; aim = ''; foeTell = null; foeNext = null; G.screen = 'fight'; flash = '';
   audio(); render(); window.scrollTo(0, 0); entrance();
@@ -1550,9 +1605,9 @@ function renderFight(full) {
       <div class="flashov" id="flashov"></div></div>
     <div class="msg" id="msg" aria-live="polite"></div>
     <div id="cmds"></div><div id="verdict"></div>
-    <div class="ctl"><button id="bAuto">${autoMode ? 'Auto-battle: on' : 'Auto-battle: off'}</button><button id="bSpd">Speed ${speed}×</button><button id="bMute">${muted ? 'Sound: off' : 'Sound: on'}</button><button id="bSkip">Skip to end</button></div>
+    <div class="ctl"><button id="bAuto">${autoMode ? 'Auto-battle: on' : 'Auto-battle: off'}</button><button id="bSpd">Speed ${speed}×</button><button id="bMute">${muted ? 'Sound: off' : 'Sound: on'}</button><button id="bSkip">Skip to end</button><button data-act="log">Log <small>L</small></button></div>
     </div><aside class="card"><h3>Wounds</h3><div class="wounds"><div><b class="small">${esc(me.name)}</b><div id="dMe"></div></div><div><b class="small">${esc(foe.name)}</b><div id="dFoe"></div></div></div>
-    <details><summary>Fight log</summary><div id="log"></div></details></aside></div>
+    ${G.today && G.today.under.length ? `<h3 style="margin-top:12px">Undercard</h3><div class="small">${G.today.under.map(r => `<p>${esc(r.name)} · ${STYLES[r.style || 'balanced'][0]} · <i>results tonight</i></p>`).join('')}</div>` : ''}<details><summary>Fight log</summary><div id="log"></div></details></aside></div>
     <svg width="0" height="0" style="position:absolute"><defs><pattern id="mail" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".9" fill="none" stroke="#5f656b" stroke-width=".5"/></pattern><pattern id="glitch" width="44" height="9" patternUnits="userSpaceOnUse"><rect width="30" height="2" fill="#18f0e0"/><rect x="12" y="5" width="32" height="1.5" fill="#f018c8"/></pattern></defs></svg>`;
     drawState(null);
   }
@@ -1599,6 +1654,14 @@ function renderCmds() {
 // ---------- turn flow ----------
 const wait = ms => new Promise(r => setTimeout(r, ffwd ? 0 : RM ? Math.min(ms, 250) / speed : ms / speed));
 const msg = t => typeMsg(t);
+let advResolve = null;
+function waitAdvance() {
+  if (SET.advance !== 'click' || autoMode || ffwd || !F) return Promise.resolve();
+  const m = $('#msg'); if (m) m.classList.add('more');
+  setTimeout(coach, 50);
+  return new Promise(r => { advResolve = () => { advResolve = null; const mm = $('#msg'); if (mm) mm.classList.remove('more'); r(); }; });
+}
+async function beat(ms) { if (SET.advance === 'click' && !autoMode && !ffwd) { await wait(Math.min(ms, 300)); await waitAdvance(); } else await wait(ms); }
 async function entrance() {
   playing = true; renderCmds(); music();
   if (bossFight) { META.codex.boss[foe.name] = true; saveMeta(); }
@@ -1607,7 +1670,7 @@ async function entrance() {
   anim($('#sprFoe'), [{ transform: 'translateX(60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 450);
   const myF = F;
   msg(`${E.fullName(foe)} steps into the ring!`); await wait(900);
-  for (const l of F.log.filter(l => l.k === 'sys').slice(1)) { if (F !== myF || F.over || F.skipped) return; msg(l.s); await wait(1300); }
+  for (const l of F.log.filter(l => l.k === 'sys').slice(1)) { if (F !== myF || F.over || F.skipped) return; msg(l.s); await beat(1300); }
   if (F !== myF || F.over) return;
   playing = false; drawState(null); renderCmds();
   msg(`What will ${me.name} do?`);
@@ -1638,12 +1701,12 @@ async function playEv(v) {
   const who = v.who, side = sideOf(who), dir = side === 'Me' ? 1 : -1;
   if (v.k === 'round') return;
   if (v.k === 'state') { drawState(v.s); return; }
-  if (v.k === 'crowd') { sfx('cheer'); floatAt($('#fx' + side), side, 'head', { meat: 'MEAT!', stim: 'STIM!', rocks: 'ROCKS!', blade: 'NEW BLADE!' }[v.gift], 'c', true); msg({ meat: `The crowd roars and throws ${nameOf(who)} a slab of meat!`, stim: `The crowd tosses ${nameOf(who)} a stim!`, rocks: `The crowd loves ${nameOf(who)} and pelts the other fighter with rocks!`, blade: `The crowd throws ${nameOf(who)} a wicked blade!` }[v.gift]); anim($('#stage'), [{ transform: 'none' }, { transform: 'translateY(-4px)' }, { transform: 'none' }], 300); await wait(1100); return; }
-  if (v.k === 'combo') { sfx('sting'); floatAt($('#fx' + side), side, 'torso', 'COMBO!', 'c', true); msg(`Combo! ${nameOf(v.by)} uses ${v.name} to exploit the opening!`); await wait(650); return; }
-  if (v.k === 'glitch') { const el = $('#spr' + side); anim(el, [{ filter: 'none', transform: 'none' }, { filter: 'hue-rotate(160deg) contrast(2)', transform: 'translateX(6px) skewX(12deg)' }, { filter: 'none', transform: 'translateX(-6px)' }, { filter: 'hue-rotate(90deg)', transform: 'none' }, { filter: 'none' }], 600); msg(`${nameOf(who)} glitches and freezes in place!`); await wait(900); return; }
-  if (v.k === 'tell') { foeTell = { name: v.name, st: v.st }; floatAt($('#fx' + side), side, 'head', 'WINDING UP', 'b', true); msg(`${nameOf(who)} is winding up ${v.name}!`); await wait(1000); return; }
-  if (v.k === 'heal') { sfx('stun'); floatAt($('#fx' + side), side, 'torso', `+${Math.round(v.amt)} blood`, 'b', true); msg(`${nameOf(who)} steadies and recovers.`); await wait(800); return; }
-  if (v.k === 'slow') { floatAt($('#fx' + side), side, 'lleg', 'SLOWED', 'b', false); msg(`${nameOf(who)} is slowed!`); await wait(600); return; }
+  if (v.k === 'crowd') { sfx('cheer'); floatAt($('#fx' + side), side, 'head', { meat: 'MEAT!', stim: 'STIM!', rocks: 'ROCKS!', blade: 'NEW BLADE!' }[v.gift], 'c', true); msg({ meat: `The crowd roars and throws ${nameOf(who)} a slab of meat!`, stim: `The crowd tosses ${nameOf(who)} a stim!`, rocks: `The crowd loves ${nameOf(who)} and pelts the other fighter with rocks!`, blade: `The crowd throws ${nameOf(who)} a wicked blade!` }[v.gift]); anim($('#stage'), [{ transform: 'none' }, { transform: 'translateY(-4px)' }, { transform: 'none' }], 300); await beat(1100); return; }
+  if (v.k === 'combo') { sfx('sting'); floatAt($('#fx' + side), side, 'torso', 'COMBO!', 'c', true); msg(`Combo! ${nameOf(v.by)} uses ${v.name} to exploit the opening!`); await beat(650); return; }
+  if (v.k === 'glitch') { const el = $('#spr' + side); anim(el, [{ filter: 'none', transform: 'none' }, { filter: 'hue-rotate(160deg) contrast(2)', transform: 'translateX(6px) skewX(12deg)' }, { filter: 'none', transform: 'translateX(-6px)' }, { filter: 'hue-rotate(90deg)', transform: 'none' }, { filter: 'none' }], 600); msg(`${nameOf(who)} glitches and freezes in place!`); await beat(900); return; }
+  if (v.k === 'tell') { foeTell = { name: v.name, st: v.st }; floatAt($('#fx' + side), side, 'head', 'WINDING UP', 'b', true); msg(`${nameOf(who)} is winding up ${v.name}!`); await beat(1000); return; }
+  if (v.k === 'heal') { sfx('stun'); floatAt($('#fx' + side), side, 'torso', `+${Math.round(v.amt)} blood`, 'b', true); msg(`${nameOf(who)} steadies and recovers.`); await beat(800); return; }
+  if (v.k === 'slow') { floatAt($('#fx' + side), side, 'lleg', 'SLOWED', 'b', false); msg(`${nameOf(who)} is slowed!`); await beat(600); return; }
   if (v.k === 'move') {
     if (v.sig) foeTell = null;
     const el = $('#spr' + side), dx = 95 * dir, dy = -40 * dir;
@@ -1658,11 +1721,11 @@ async function playEv(v) {
   const tgt = $('#spr' + side), fx = $('#fx' + side);
   if (v.k === 'miss') {
     sfx('whoosh'); anim(tgt, [{ transform: 'none' }, { transform: `translate(${-26 * dir}px,${-10}px)` }, { transform: 'none' }], 420);
-    floatAt(fx, side, v.part, 'miss', 'm'); msg(`${nameOf(who)} dodges!`); await wait(650); return;
+    floatAt(fx, side, v.part, 'miss', 'm'); msg(`${nameOf(who)} dodges!`); await beat(650); return;
   }
   if (v.k === 'block') {
     sfx('clang', .9); vfx(fx, side, v.part, 'spark'); floatAt(fx, side, v.part, v.parry ? 'parried' : 'blocked', 'b');
-    msg(v.parry ? `${nameOf(who)} parries!` : `${nameOf(who)} blocks it!`); await wait(700); return;
+    msg(v.parry ? `${nameOf(who)} parries!` : `${nameOf(who)} blocks it!`); await beat(700); return;
   }
   if (v.k === 'hit') {
     const d = Math.max(1, Math.round(v.dmg));
@@ -1670,19 +1733,19 @@ async function playEv(v) {
     sfx(v.deflected ? 'clang' : v.wtype, Math.min(1.3, .35 + v.dmg / 14));
     anim(tgt, [{ transform: 'none', filter: 'brightness(1)' }, { transform: `translate(${8 * -dir}px,0)`, filter: 'brightness(2.2)', offset: .2 }, { transform: `translate(${-5 * -dir}px,0)`, offset: .5 }, { transform: 'none', filter: 'brightness(1)' }], 380);
     if (v.crit) { flashScreen(); }
-    if (v.dmg > 9 || v.crit) { anim($('#stage'), [{ transform: 'none' }, { transform: 'translate(3px,-2px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'none' }], 200); await wait(140); }
+    if (v.dmg > 9 || v.crit) { anim($('#stage'), [{ transform: 'none' }, { transform: 'translate(3px,-2px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'none' }], 200); await beat(140); }
     floatAt(fx, side, v.part, (v.crit ? 'CRIT −' : '−') + d, v.crit ? 'c' : v.deflected ? 'b' : '', v.dmg > 9 || v.crit);
     msg(v.crit ? `Critical hit to ${nameOf(who)}'s ${E.PART[v.part].name}!` : v.deflected ? `The armor turns it. Glancing hit to the ${E.PART[v.part].name}.` : v.dmg > 12 ? `A brutal hit to ${nameOf(who)}'s ${E.PART[v.part].name}!` : `Hit to ${nameOf(who)}'s ${E.PART[v.part].name}.`);
-    await wait(750); return;
+    await beat(750); return;
   }
   const big = !['break', 'sever', 'mangle'].includes(v.k) ? null : { break: [`${nameOf(who)}'s ${E.PART[v.part].boneName} breaks!`, 'BREAK', 'crack'], sever: [`${nameOf(who)}'s ${E.PART[v.part].name} is severed!`, 'SEVERED', 'crack'], mangle: [`${nameOf(who)}'s ${E.PART[v.part].name} is ruined!`, 'RUINED', 'crack'] }[v.k];
-  if (big) { sfx(big[2]); floatAt(fx, side, v.part, big[1], 'i', true); msg(big[0]); await wait(800); return; }
-  if (v.k === 'organ') { floatAt(fx, side, v.part, { heart: 'HEART', lungs: 'LUNG', gut: 'GUT', brain: 'BRAIN', throat: 'THROAT' }[v.organ], 'i', true); msg({ heart: `The blow reaches ${nameOf(who)}'s heart!`, lungs: `${nameOf(who)}'s lung is punctured!`, gut: `${nameOf(who)} is opened up through the gut!`, brain: `${nameOf(who)}'s brain is rattled!`, throat: `${nameOf(who)}'s windpipe is torn!` }[v.organ]); await wait(800); return; }
-  if (v.k === 'stun') { sfx('stun'); floatAt(fx, side, v.part || 'head', 'STUNNED', 'b', true); msg(`${nameOf(who)} is stunned!`); await wait(650); return; }
-  if (v.k === 'stunned') { anim(tgt, [{ transform: 'rotate(0)' }, { transform: 'rotate(-6deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(0)' }], 600); msg(`${nameOf(who)} is stunned and can't move!`); await wait(900); return; }
-  if (v.k === 'bleed') { floatAt(fx, side, 'torso', `−${Math.round(v.amt)} blood`, '', false); msg(`${nameOf(who)} is losing blood.`); await wait(600); return; }
-  if (v.k === 'surge') { sfx('windup'); setTimeout(() => sfx('thud'), 250 / speed); anim(tgt, [{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.18)', filter: 'brightness(1.8) saturate(2)', offset: .4 }, { transform: 'scale(1)', filter: 'brightness(1)' }], 900); floatAt(fx, side, 'head', 'SURGE', 'c', true); msg(`${nameOf(who)} feeds mid-fight and surges back!`); await wait(1100); return; }
-  if (v.k === 'death') { sfx('death'); msg(`${nameOf(who)} falls and does not get up.`); await wait(500); return; }
+  if (big) { sfx(big[2]); floatAt(fx, side, v.part, big[1], 'i', true); msg(big[0]); await beat(800); return; }
+  if (v.k === 'organ') { floatAt(fx, side, v.part, { heart: 'HEART', lungs: 'LUNG', gut: 'GUT', brain: 'BRAIN', throat: 'THROAT' }[v.organ], 'i', true); msg({ heart: `The blow reaches ${nameOf(who)}'s heart!`, lungs: `${nameOf(who)}'s lung is punctured!`, gut: `${nameOf(who)} is opened up through the gut!`, brain: `${nameOf(who)}'s brain is rattled!`, throat: `${nameOf(who)}'s windpipe is torn!` }[v.organ]); await beat(800); return; }
+  if (v.k === 'stun') { sfx('stun'); floatAt(fx, side, v.part || 'head', 'STUNNED', 'b', true); msg(`${nameOf(who)} is stunned!`); await beat(650); return; }
+  if (v.k === 'stunned') { anim(tgt, [{ transform: 'rotate(0)' }, { transform: 'rotate(-6deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(0)' }], 600); msg(`${nameOf(who)} is stunned and can't move!`); await beat(900); return; }
+  if (v.k === 'bleed') { floatAt(fx, side, 'torso', `−${Math.round(v.amt)} blood`, '', false); msg(`${nameOf(who)} is losing blood.`); await beat(600); return; }
+  if (v.k === 'surge') { sfx('windup'); setTimeout(() => sfx('thud'), 250 / speed); anim(tgt, [{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.18)', filter: 'brightness(1.8) saturate(2)', offset: .4 }, { transform: 'scale(1)', filter: 'brightness(1)' }], 900); floatAt(fx, side, 'head', 'SURGE', 'c', true); msg(`${nameOf(who)} feeds mid-fight and surges back!`); await beat(1100); return; }
+  if (v.k === 'death') { sfx('death'); msg(`${nameOf(who)} falls and does not get up.`); await beat(500); return; }
 }
 async function finale() {
   const l = F.loser === me ? 'Me' : 'Foe', el = $('#spr' + l);
@@ -1780,7 +1843,7 @@ function resolve(fate) {
   const maimed = E.BODY.some(p => foe.body[p.id].gone) || E.BODY.some(p => foe.body[p.id].fractured);
   const isChamp = me === G.champ, sev = isChamp ? E.severity(me) : 0;
   let leftForDead = false;
-  dayPass(msgs);
+  G.today = G.today || { day: G.day, main: null, under: [], other: [], scrap0: G.scrap };
   if (won) {
     G.scrap += A.purse; tally.push(['Purse', `+${A.purse} scrap`]);
     ach('firstblood'); if (!A.tut && !me.gear.weapon) ach('barehands');
@@ -1818,34 +1881,28 @@ function resolve(fate) {
   if (isChamp && !A.tut) {
     let days = !won ? Math.min(12, Math.max(2, Math.round(sev * 2.2) + 1 + (leftForDead ? 2 : 0))) : sev > 1 ? Math.round(sev * 1.5) : 0;
     if (days && up('infirmary')) days = Math.max(1, days - 1);
-    if (days) { G.recover = Math.max(G.recover, days); msgs.push(`<b>${esc(me.name)} is ${won ? 'hurt' : 'near death'}: ${days} day${days > 1 ? 's' : ''} to recover.</b>`); }
-  } else if (isChamp && !won) { G.recover = Math.max(G.recover, 1); msgs.push(`${esc(me.name)} needs a day to recover.`); }
+    if (days) { G.recover = Math.max(G.recover, days + 1); msgs.push(`<b>${esc(me.name)} is ${won ? 'hurt' : 'near death'}: out for ${days} day${days > 1 ? 's' : ''}.</b>`); }
+  } else if (isChamp && !won) { G.recover = Math.max(G.recover, 2); msgs.push(`${esc(me.name)} needs a day to recover.`); }
+  if (!isChamp && !me.dead) { const dsev = E.severity(me), dd = won ? (dsev > 1.3 ? Math.round(dsev) : 0) : Math.max(1, Math.round(dsev * 1.4)); if (dd) { me.recover = dd + 1; msgs.push(`${esc(me.name)} is out for ${dd} day${dd > 1 ? 's' : ''}.`); } }
+  const fateTxt = won ? (foe.dead && fate !== 'sacrifice' ? 'killed in the ring' : fate === 'sacrifice' ? 'sacrificed' : 'spared') : me.dead ? 'died' : leftForDead ? 'left for dead' : 'spared by them';
+  const rep = buildReport(me, F, F.pre, { main: true, opp: foe, won, fate: fateTxt, tally, notes: msgs });
   if (!me.dead) for (const it of [me.gear.weapon, me.gear.shield, ...Object.values(me.gear.armor)]) if (it) it.dur = it.maxDur;
   if (me.dead) G.fallen.push(`${E.fullName(me)} (${me.wins}–${me.losses}, ${A.n})`);
-  else { const n = E.heal(me); if (n.length) msgs.push(`${esc(me.name)} heals, but keeps: ${n.map(esc).join(', ')}.`); }
+  else { rep.lasting = E.heal(me); }
   G.stable = G.stable.filter(f => !f.dead);
   if (won && bossFight) {
     ach('boss'); if (G.arena === 5) { ach('warden'); if (!isChamp) ach('draftwarden'); }
     const src = foe.gear.weapon ? E.WEAPONS.find(w => w.name === (foe.gear.weapon.base || foe.gear.weapon.name)) : E.ARMOR.find(a => a.name === 'Gauntlets');
     const it = E.inst(src, 1, true); it.sig = true; it.name = `${foe.name}'s ${it.base.charAt(0).toLowerCase() + it.base.slice(1)}`; it.val = Math.round(it.val * 1.5); it.dmg && (it.dmg = Math.round(it.dmg * 1.1)); G.loot.push(it);
   }
-  if (won && bossFight) { G.bout = 0; G.arena++; G.arenaDay = 0; msgs.push(`<b>${esc(foe.name)} is beaten.</b>`); if (G.arena < ARENAS.length) { G.boss = adjust(E.genBoss(G.arena, 0), dif().boss); msgs.push(`<b>Onward to ${esc(ARENAS[G.arena].n)}.</b>`); } }
+  if (won && bossFight) { G.bout = 0; G.arena++; G.arenaDay = 0; G.feedsHere = 0; msgs.push(`<b>${esc(foe.name)} is beaten.</b>`); if (G.arena < ARENAS.length) { G.boss = adjust(E.genBoss(G.arena, 0), dif().boss); msgs.push(`<b>Onward to ${esc(ARENAS[G.arena].n)}.</b>`); } }
   else if (won) G.bout = Math.min(A.bouts, G.bout + 1);
   if (bossFight && !won) msgs.push(`${esc(foe.name)} is still waiting.`);
   bossFight = false;
-  // results screen
-  const xp = [...E.SKILLS].map(k => { const p = F.pre.sk[k], n = me.skills[k]; return { n: SKL[k], from: Math.round(Math.min(100, p.xp / E.xpFor(p.lvl) * 100)), to: n.lvl > p.lvl ? 100 : Math.round(Math.min(100, n.xp / E.xpFor(n.lvl) * 100)), lvl: n.lvl, up: n.lvl > p.lvl ? `+${n.lvl - p.lvl}` : '' }; });
-  for (const k of ['str', 'agi', 'end']) if (me[k] > F.pre[k]) xp.push({ n: k.toUpperCase(), from: 100, to: 100, lvl: me[k], up: `+${me[k] - F.pre[k]}` });
-  const news = [];
-  const mvUp = {};
-  for (const [f, what, lv] of F.levelUps) { if (f !== me) continue; if (what === 'NEW') news.push(`<b>NEW MOVE: ${esc(lv)}!</b>`); else if (!E.SKILLS.includes(what) && !['STR', 'AGI', 'END'].includes(what)) mvUp[what] = Math.max(mvUp[what] || 0, lv); }
-  for (const k in mvUp) news.push(`${esc(k)} reached Lv ${mvUp[k]}`);
-  if (me.dead) news.length = 0;
   if (G.arena >= ARENAS.length && won) { G.over = 'won'; if (G.day < 40) ach('fast'); }
-  G.results = { won, who: me.dead ? `${me.name} is dead.` : me.name, sub: `${F.loser.name} ${F.end === 'yielded' ? 'yielded' : 'was ' + F.end} after ${F.round || 1} round${F.round === 1 ? '' : 's'}.`, lines: tally, xp: me.dead ? [] : xp, news: [...new Set(news)].slice(0, 6), notes: msgs };
+  G.today.main = rep;
   F = null; flash = '';
-  if (!G.over) refresh();
-  G.screen = 'results'; music('hub');
+  G.screen = 'hub'; G.phase = 'evening'; music('hub');
   save(); render(); window.scrollTo(0, 0);
 }
 
@@ -1855,30 +1912,33 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.mut) { const id = d.mut; if (!G.mutPick.length) return; G.champ.muts.push(id); G.mutPick.shift(); flash = `${esc(G.champ.name)} gains <b>${esc(E.MUTS[id][0])}</b>: ${esc(E.MUTS[id][1])}`; save(); return render(); }
   if (d.ev) { doEvent(+d.ev); save(); return render(); }
-  if (d.up) { const u = UPGRADES.find(x => x.id === d.up); if (!u || META.marks < u.cost || up(u.id)) return; META.marks -= u.cost; META.up[u.id] = true; saveMeta(); if (u.id === 'stash') G.scrap += 40; if (u.id === 'time') G.deadline += 15; save(); return render(); }
+  if (d.up) { const u = UPGRADES.find(x => x.id === d.up); if (!u || META.marks < u.cost || up(u.id)) return; META.marks -= u.cost; META.up[u.id] = true; saveMeta(); if (u.id === 'stash') G.scrap += 40; if (u.id === 'time') G.deadline += 12; save(); return render(); }
   if (d.craft) { ach('craft');
-    const r = RECIPES[+d.craft], a = G.inv.find(i => i.name === r[0]), b = G.inv.find(i => i.name === r[1]); if (!a || !b || G.scrap < 5) return;
-    G.scrap -= 5; G.inv = G.inv.filter(i => i !== a && i !== b); G.inv.push(E.inst(findItem(r[2]), 1)); flash = `You lash together a <b>${esc(r[2])}</b>.`; save(); return render();
+    const r = RECIPES[+d.craft], a = G.inv.find(i => i.name === r[0]), b = G.inv.find(i => i.name === r[1]); if (!a || !b || G.scrap < 10) return;
+    G.scrap -= 10; G.inv = G.inv.filter(i => i !== a && i !== b); G.inv.push(E.inst(findItem(r[2]), 1)); flash = `You lash together a <b>${esc(r[2])}</b>.`; save(); return render();
   }
   if (d.champ) { G.champ = G.champs.find(x => x.id === d.champ); G.champs = []; G.screen = 'draft'; save(); return render(); }
   if ('wait' in d) { const msgs = []; dayPass(msgs); if (G.over) { save(); return render(); } refresh(); flash = `A day passes.${msgs.length ? ' ' + msgs.join(' ') : ''}`; save(); return render(); }
   if (d.feed) {
     const f = G.bench.find(x => x.id === d.feed), c = G.champ; if (!f) return;
     const cut = feedDays(f), before = lvl100(c);
-    if (f.quirk === 'loyal') E.boost(c);
-    offerMut(); addGhost(f); META.stats.fed++; saveMeta(); if (META.stats.fed >= 10) ach('feeder');
+    const k = Math.pow(.6, G.feedsHere || 0); G.feedsHere = (G.feedsHere || 0) + 1;
+    if (f.quirk === 'loyal') E.boost(c, k);
+    if (G.feedsHere <= 2) offerMut(); addGhost(f); META.stats.fed++; saveMeta(); if (META.stats.fed >= 10) ach('feeder');
     const fr = f.friend && allF().find(x => x.id === f.friend); let frMsg = '';
     if (fr) { fr.grief = 5; fr.friend = null; if (R() < .4 && fr !== c) { G.stable = G.stable.filter(x => x !== fr); frMsg = ` ${esc(fr.name)} saw it happen and walked out of your stable for good.`; } else frMsg = ` ${esc(fr.name)} saw it happen and is grieving.`; }
-    for (const k of E.SKILLS) E.addXp(c, k, (E.totalXp(f.skills[k].lvl) + f.skills[k].xp) * .2);
-    E.boost(c); const best = E.bestMove(f); if (best) E.teach(c, best.m.id, best.lvl); c.feeds = (c.feeds || 0) + 1; G.recover = Math.max(0, G.recover - cut);
+    for (const s2 of E.SKILLS) { const gap = (E.totalXp(f.skills[s2].lvl) + f.skills[s2].xp) - (E.totalXp(c.skills[s2].lvl) + c.skills[s2].xp); if (gap > 0) E.addXp(c, s2, gap * .45 * k); }
+    for (const a2 of ['str', 'agi', 'end']) if (f[a2] > c[a2]) c[a2] = Math.min(100, c[a2] + Math.ceil((f[a2] - c[a2]) * .25 * k));
+    E.boost(c, k); const best = E.bestMove(f); if (best) E.teach(c, best.m.id, best.lvl); c.feeds = (c.feeds || 0) + 1; G.recover = Math.max(0, G.recover - cut);
     G.bench = G.bench.filter(x => x !== f); G.fed.push(E.fullName(f));
-    flash = frMsg + ` ${esc(c.name)} feeds on ${esc(f.name)}${f.quirk === 'loyal' ? ', who offers themself willingly' : ''}. Level ${before} → ${lvl100(c)}.${best ? ` Learned ${esc(best.m.name)}.` : ''}${G.recover ? ` ${G.recover} day${G.recover > 1 ? 's' : ''} left to recover.` : ' Fully recovered.'}`; save(); return render();
+    flash = frMsg + ` ${esc(c.name)} feeds on ${esc(f.name)}${f.quirk === 'loyal' ? ', who offers themself willingly' : ''}. Level ${before} → ${lvl100(c)}${k < 1 ? ` (feeding again in this arena gives less: ${Math.round(k * 100)}%)` : ''}.${best ? ` Learned ${esc(best.m.name)}.` : ''}${G.recover ? ` ${G.recover} day${G.recover > 1 ? 's' : ''} left to recover.` : ' Fully recovered.'}`; save(); return render();
   }
   if (d.teach) {
     const f = G.bench.find(x => x.id === d.teach), id = document.querySelector(`[data-tm="${d.teach}"]`).value, to = allF().find(x => x.id === document.querySelector(`[data-tmto="${d.teach}"]`).value);
     if (!f || !to || !E.MOVE[id]) return;
-    E.teach(to, id, Math.max(1, E.mvLvl(f, id) - 2)); const msgs = []; dayPass(msgs); refresh();
-    flash = `${esc(f.name)} spends a day teaching ${esc(to.name)} ${esc(E.MOVE[id].name)}.${E.fits(to, E.MOVE[id]) ? '' : ` ${esc(to.name)} needs the right weapon to use it.`} ${msgs.join(' ')}`; save(); return render();
+    if (G.scrap < 10) { flash = 'Teaching costs 10 scrap.'; return render(); }
+    G.scrap -= 10; E.teach(to, id, Math.max(1, E.mvLvl(f, id) - 2));
+    flash = `${esc(f.name)} teaches ${esc(to.name)} ${esc(E.MOVE[id].name)}.${E.fits(to, E.MOVE[id]) ? '' : ` ${esc(to.name)} needs the right weapon to use it.`}`; save(); return render();
   }
   if (d.mv) {
     const [fid, id] = d.mv.split('|'), f = allF().find(x => x.id === fid); if (!f) return;
@@ -1928,7 +1988,7 @@ document.addEventListener('change', e => { if (e.target.id === 'ypol') { G.yield
 
 
 // ---------- playtest feedback: opens a pre-filled GitHub issue ----------
-const VERSION = '0.2 playtest';
+const VERSION = '0.3 playtest';
 const REPO = 'https://github.com/thegrundle-git/F.I.G.H.T.-First-In-Goes-Home-Tonight';
 let FB = { rating: 0, fun: '', confusing: '', broken: '' };
 function runSummary() {
@@ -1956,7 +2016,7 @@ function feedbackHtml() {
 // ================= game shell =================
 let view = 'title', modal = null, typer = null, typing = false, ffwd = false, toasts = [];
 const SET_KEY = 'fight-settings-v1';
-let SET = { music: .5, sfx: .8, text: 'normal', anim: 1, rm: false };
+let SET = { music: .5, sfx: .8, text: 'normal', anim: 1, rm: false, advance: 'click' };
 try { const s = JSON.parse(localStorage.getItem(SET_KEY) || 'null'); if (s) SET = Object.assign(SET, s); } catch (e) { }
 const saveSet = () => { try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (e) { } };
 speed = SET.anim; if (SET.rm) RM = true;
@@ -1964,7 +2024,7 @@ META.ach = META.ach || {}; META.codex = META.codex || { boss: {}, move: {}, mut:
 const PLACES = [['ring', 'Ring'], ['armory', 'Armory'], ['infirmary', 'Infirmary'], ['stable', 'Stable'], ['scrapper', 'Scrapper'], ['records', 'Records'], ['codex', 'Codex']];
 
 // ---------- difficulty and daily runs ----------
-const DIFF = { easy: { n: 'Easy', d: '20 more days, weaker bosses and opponents, bosses feed every 4 days.', dl: 20, boss: -5, foe: -6, every: 4 }, normal: { n: 'Normal', d: 'The yard as intended.', dl: 0, boss: 0, foe: 0, every: 3 }, brutal: { n: 'Brutal', d: '15 fewer days, stronger bosses and opponents, bosses feed every 2 days.', dl: -15, boss: 6, foe: 6, every: 2 } };
+const DIFF = { easy: { n: 'Easy', d: '18 more days, weaker bosses and opponents, bosses feed every 4 days.', dl: 18, boss: -5, foe: -6, every: 4 }, normal: { n: 'Normal', d: 'The yard as intended.', dl: 0, boss: 0, foe: 0, every: 3 }, brutal: { n: 'Brutal', d: '12 fewer days, stronger bosses and opponents, bosses feed every 2 days.', dl: -12, boss: 6, foe: 6, every: 2 } };
 const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 function seeded(sd) { let t = sd >>> 0; return () => { t = (t + 0x6D2B79F5) >>> 0; let x = t; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
 function startRun(diff, daily) {
@@ -2039,15 +2099,17 @@ function settingsHtml() {
   <div class="setrow"><b>Music</b><div class="row">${opt('music', 0, 'Off')}${opt('music', .25, 'Low')}${opt('music', .5, 'Medium')}${opt('music', .8, 'High')}</div></div>
   <div class="setrow"><b>Sound effects</b><div class="row">${opt('sfx', 0, 'Off')}${opt('sfx', .4, 'Low')}${opt('sfx', .8, 'Medium')}${opt('sfx', 1.2, 'High')}</div></div>
   <div class="setrow"><b>Text speed</b><div class="row">${opt('text', 'slow', 'Slow')}${opt('text', 'normal', 'Normal')}${opt('text', 'fast', 'Fast')}${opt('text', 'instant', 'Instant')}</div></div>
+  <div class="setrow"><b>Battle messages</b><div class="row">${opt('advance', 'click', 'Wait for my click')}${opt('advance', 'auto', 'Advance automatically')}</div></div>
   <div class="setrow"><b>Fight speed</b><div class="row">${opt('anim', 1, '1×')}${opt('anim', 2, '2×')}${opt('anim', 4, '4×')}</div></div>
   <div class="setrow"><b>Motion</b><div class="row">${opt('rm', false, 'Full')}${opt('rm', true, 'Reduced')}</div></div>`;
 }
 
 // ---------- modals ----------
 function modalHtml() {
+  if (modal === 'log') return `<div class="mbox wide"><h2>Combat log</h2><div class="loglist">${(F ? F.log : []).map(l => `<p class="${l.k}">${esc(l.s)}</p>`).join('') || '<p class="muted">Nothing yet.</p>'}</div><p><button class="go" data-act="close">Close</button></p></div>`;
   if (modal === 'feedback') return `<div class="mbox">${feedbackHtml()}</div>`;
   if (modal === 'settings') return `<div class="mbox">${settingsHtml()}<p><button class="go" data-act="close">Done</button></p></div>`;
-  if (modal === 'menu') return `<div class="mbox"><h2>Paused</h2><div class="tmenu"><button class="go big" data-act="close">Resume</button>${G && G.screen === 'fight' && F && !F.over ? '<button class="big" data-act="skipfight">Skip to the end of this fight</button>' : ''}<button class="big" data-act="settings">Settings</button><button class="big" data-act="feedback">Send feedback</button><button class="big" data-act="codexm">Codex</button>${G && G.screen === 'fight' && F && !F.over ? '' : '<button class="big" data-act="totitle">Title screen</button>'}</div></div>`;
+  if (modal === 'menu') return `<div class="mbox"><h2>Paused</h2><div class="tmenu"><button class="go big" data-act="close">Resume</button>${G && G.screen === 'fight' && F && !F.over ? '<button class="big" data-act="skipfight">Skip to the end of this fight</button>' : ''}<button class="big" data-act="settings">Settings</button>${F && !F.over ? '<button class="big" data-act="log">Combat log</button>' : ''}<button class="big" data-act="feedback">Send feedback</button><button class="big" data-act="codexm">Codex</button>${G && G.screen === 'fight' && F && !F.over ? '' : '<button class="big" data-act="totitle">Title screen</button>'}</div></div>`;
   if (modal === 'codex') return `<div class="mbox wide">${renderCodex()}<p><button class="go" data-act="close">Close</button></p></div>`;
   if (modal === 'newrun') return `<div class="mbox"><h2>New run</h2>${G && !G.over && G.champ ? '<p class="small"><b>This abandons your current run.</b></p>' : ''}${Object.entries(DIFF).map(([k, d]) => `<button class="big diffb ${k === 'normal' ? 'go' : ''}" data-diff="${k}">${d.n}<small>${d.d}</small></button>`).join('')}<p><button data-act="close">Cancel</button></p></div>`;
   return '';
@@ -2058,7 +2120,6 @@ function overlay() {
   if (!h && view === 'game' && G && G.screen === 'hub') {
     if (G.loot && G.loot.length) h = lootHtml();
     else if (G.mutPick && G.mutPick.length) h = `<div class="mbox">${mutCard()}</div>`;
-    else if (G.event) h = `<div class="mbox">${eventCard()}</div>`;
   }
   o.innerHTML = h ? `<div class="mback">${h}</div>` : '';
   if (h) { const f = o.querySelector('button:not([disabled])'); if (f) f.focus({ preventScroll: true }); }
@@ -2082,12 +2143,14 @@ function finishType() { const m = $('#msg'); if (typing && m) { clearInterval(ty
 
 // ---------- coach marks ----------
 const COACH = [
-  ['places', () => view === 'game' && G.screen === 'hub', '.places', 'These are the places in the yard. Keys 1–7 jump between them.'],
-  ['send', () => view === 'game' && G.screen === 'hub' && G.place === 'ring', '.champsend', 'Send your champion into the ring. Every bout takes a day.'],
+  ['phases', () => view === 'game' && G.screen === 'hub', '.phasebar', 'Every day runs in five phases: Morning report, Stable, Plan, Arena, Evening. Enter moves to the next one.'],
+  ['mainbout', () => view === 'game' && G.screen === 'hub' && G.phase === 'plan', '.mainbout', 'Pick who fights the main bout. You control that fight, and wins move you toward the boss.'],
+  ['jobs', () => view === 'game' && G.screen === 'hub' && G.phase === 'plan' && alive().length > 0, '.prow .jobs', 'Every draftee gets a job. Undercard bouts happen automatically while you fight, and the results arrive in the evening.'],
   ['moves', () => view === 'game' && G.screen === 'fight' && !playing && F && !F.over, '.moves', 'Pick a move. Quick strikes first, Heavy strikes last. Keys 1–4 work too.'],
+  ['advance', () => view === 'game' && G.screen === 'fight' && !!advResolve, '#msg', 'When a message is done, click it or press Space to continue. Press L for the full combat log.'],
   ['bars', () => view === 'game' && G.screen === 'fight' && !playing && F && F.round >= 1, '#pFoe', 'When the FIGHT bar empties, they drop. BLOOD drains while they bleed. CROWD fills with flashy play.'],
-  ['armory', () => view === 'game' && G.screen === 'hub' && G.day > 2, '[data-place="armory"]', 'Gear up your fighters in the Armory. Every item shows what it changes.'],
-  ['infirmary', () => view === 'game' && G.screen === 'hub' && G.bench.length > 0, '[data-place="infirmary"]', 'Feed retired draftees to your champion in the Infirmary. It heals them and changes them.'],
+  ['evening', () => view === 'game' && G.screen === 'hub' && G.phase === 'evening' && !!document.querySelector('.rep'), '.rep', 'Every fight gets a full report: experience, injuries, loot. Open the fight log at the bottom for the play-by-play.'],
+  ['bench', () => view === 'game' && G.screen === 'hub' && G.phase === 'stable' && G.bench.length > 0, '[data-stab="bench"]', 'Feed retired draftees to your champion here. It heals them and changes them.'],
 ];
 function coach() {
   const old = $('#coach'); if (old) old.remove();
@@ -2233,16 +2296,222 @@ function placeRecords() {
   <p><button data-newrun>Abandon run</button></p></section>`;
 }
 function renderHub() {
-  const p = G.place || 'ring';
-  const body = { ring: placeRing, armory: armory, infirmary: placeInfirmary, stable: placeStable, scrapper: placeScrapper, records: placeRecords, codex: renderCodex }[p] || placeRing;
-  const badge = { infirmary: G.bench.length || (G.mutPick && G.mutPick.length) ? '•' : '', stable: '', scrapper: '' };
-  $('#app').innerHTML = `<nav class="places">${PLACES.map(([k, n], i) => `<button data-place="${k}" class="${k === p ? 'on' : ''}"><small>${i + 1}</small>${n}${badge[k] ? `<i>${badge[k]}</i>` : ''}</button>`).join('')}</nav>
-  ${flash ? `<div class="card flashc">${flash}</div>` : ''}${body()}`;
+  G.phase = G.phase || 'morning';
+  if (G.phase === 'arena') G.phase = G.today ? 'evening' : 'plan';
+  const body = { morning: renderMorning, stable: renderStableP, plan: renderPlan, evening: renderEvening }[G.phase] || renderMorning;
+  $('#app').innerHTML = phaseBar() + (flash ? `<div class="card flashc">${flash}</div>` : '') + body();
+}
+
+// ================= the day in phases =================
+const PHASES = [['morning', 'Morning'], ['stable', 'Stable'], ['plan', 'Plan'], ['arena', 'Arena'], ['evening', 'Evening']];
+const STYLES = { balanced: ['Balanced', 'Mixes every stance.'], cautious: ['Cautious', 'Guards a lot and yields early. Rarely dies.'], reckless: ['Reckless', 'Heavy hits, never yields. Wins big or dies.'], hunter: ['Hunter', 'Goes for vitals and never spares anyone.'], showboat: ['Showboat', 'Plays to the crowd for bigger purses.'] };
+const JOBS = { under: ['Undercard bout', 'Fights an automatic bout today: half purse, XP, maybe loot.'], spar: ['Spar with the champion', 'Big XP, no risk. Only when the champion is not in the main bout.'], train: ['Train alone', 'Some XP, no risk.'], rest: ['Rest', 'Heals faster.'] };
+const healthy = f => !f.dead && !(f === G.champ ? G.recover : f.recover);
+function phaseBar() {
+  const i = PHASES.findIndex(p => p[0] === G.phase), locked = G.phase === 'evening';
+  return `<nav class="phasebar">${PHASES.map(([k, n], j) => `<button data-phase="${k}" class="${k === G.phase ? 'on' : ''} ${j < i ? 'done' : ''}" ${locked || k === 'arena' || k === 'evening' || j > i + 1 ? 'disabled' : ''}><small>${j + 1}</small>${n}</button>`).join('<span class="pbar-sep">›</span>')}</nav>`;
+}
+const fwd = (to, label) => `<p class="phasego-row"><button class="go big phasego" data-phase="${to}">${label} <small>Enter</small></button></p>`;
+
+// ---------- 1. morning ----------
+function renderMorning() {
+  const A = ARENAS[Math.min(G.arena, 5)], c = G.champ, left = G.deadline - G.day;
+  const hurt = alive().filter(f => f.recover), ok = alive().filter(f => !f.recover);
+  const T = (G.trend || []).slice(-7);
+  const max = k => Math.max(1, ...T.map(t => t[k]));
+  const row = (k, label, fmt) => T.length ? `<div class="trow"><span>${label}</span><div class="tbars">${T.map(t => `<i title="Day ${t.day}: ${fmt ? fmt(t[k]) : t[k]}" style="height:${Math.max(6, Math.round(t[k] / max(k) * 100))}%"></i>`).join('')}</div><b>${fmt ? fmt(T[T.length - 1][k]) : T[T.length - 1][k]}</b></div>` : '';
+  return `<section><h2>Day ${G.day}</h2><p class="muted">${esc(A.n)} · ${left > 0 ? `<b>${left} day${left > 1 ? 's' : ''}</b> until the Warden's deadline` : '<b class="dn">The deadline is today.</b>'}</p>
+  ${eventCard()}
+  ${(G.morningNotes || []).length ? `<div class="card notes">${G.morningNotes.map(n => `<p>${n}</p>`).join('')}</div>` : ''}
+  <div class="mgrid">
+    <div class="card"><h3>Champion</h3><p><b>${esc(E.fullName(c))}</b> · Lv ${lvl100(c)}</p><p class="cstat ${G.recover ? 'down' : ''}">${G.recover ? `Recovering: ${G.recover} more day${G.recover > 1 ? 's' : ''}` : 'Ready to fight'}</p></div>
+    <div class="card"><h3>Stable</h3><p>${ok.length} ready${hurt.length ? `, ${hurt.length} hurt` : ''}${G.bench.length ? ` · ${G.bench.length} on the bench` : ''}</p>${hurt.map(f => `<p class="small">${esc(f.name)}: back in ${f.recover} day${f.recover > 1 ? 's' : ''}</p>`).join('')}</div>
+    <div class="card"><h3>Boss</h3><p><b>${esc(E.fullName(G.boss))}</b> · fed ${G.boss.feeds}×</p><p class="small">${bossReady() ? '<b>Waiting for you today.</b>' : `${ARENAS[G.arena].bouts - G.bout} more bout${ARENAS[G.arena].bouts - G.bout > 1 ? 's' : ''} before the boss.`} Feeds again in ${dif().every - (G.arenaDay % dif().every)} day${dif().every - (G.arenaDay % dif().every) > 1 ? 's' : ''}.</p></div>
+    <div class="card"><h3>Market</h3><p>${G.vendor.length} item${G.vendor.length === 1 ? '' : 's'} at the Scrapper${G.vendor.some(i => rarity(i) >= 3) ? ', including something rare' : ''}</p><p class="small">${G.offers.length} recruit${G.offers.length === 1 ? '' : 's'} for hire${G.offers.some(o => o.debt) ? ', one asking for you by name' : ''}</p></div>
+  </div>
+  ${T.length >= 2 ? `<div class="card trends"><h3>Trends</h3>${row('scrap', 'Scrap')}${row('champ', 'Champion level')}${row('boss', 'Boss level')}${row('wins', 'Wins today')}</div>` : ''}
+  ${fwd('stable', 'To the stable')}</section>`;
+}
+
+// ---------- 2. stable ----------
+const STABS = [['armory', 'Armory'], ['fighters', 'Fighters'], ['bench', 'Champion & bench'], ['scrapper', 'Scrapper'], ['records', 'Records'], ['codex', 'Codex']];
+function renderStableP() {
+  const t = G.stab || 'armory';
+  const body = { armory, fighters: placeStable, bench: placeInfirmary, scrapper: placeScrapper, records: placeRecords, codex: renderCodex }[t];
+  return `<nav class="places">${STABS.map(([k, n], i) => `<button data-stab="${k}" class="${k === t ? 'on' : ''}"><small>${i + 1}</small>${n}</button>`).join('')}</nav>${body()}${fwd('plan', 'Plan the day')}`;
+}
+
+// ---------- 3. plan ----------
+function ensurePlan() {
+  const P = G.plan || (G.plan = { main: undefined, jobs: {} });
+  if (P.main === undefined) P.main = healthy(G.champ) ? G.champ.id : null;
+  if (P.main && !allF().some(f => f.id === P.main && healthy(f))) P.main = null;
+  for (const f of alive()) { if (!f.style) f.style = 'balanced'; const j = P.jobs[f.id]; if (!healthy(f)) P.jobs[f.id] = 'rest'; else if (!j) P.jobs[f.id] = 'under'; if (P.jobs[f.id] === 'spar' && (P.main === G.champ.id || G.recover)) P.jobs[f.id] = 'train'; if (P.main === f.id) P.jobs[f.id] = 'main'; else if (P.jobs[f.id] === 'main') P.jobs[f.id] = 'under'; }
+  return P;
+}
+function warnings(f) {
+  const w = [], A = f.gear.armor;
+  if (!f.gear.weapon && !ARENAS[G.arena].tut) w.push('no weapon');
+  if (!Object.keys(A).some(k => k !== 'under')) w.push('no armor');
+  if (E.encumbrance(f).r > .5) w.push('weighed down');
+  if (injuries(f).length >= 3) w.push(`${injuries(f).length} lasting injuries`);
+  return w;
+}
+function renderPlan() {
+  const P = ensurePlan(), A = ARENAS[G.arena], boss = bossReady();
+  const cand = allF().filter(healthy);
+  const gearLine = f => `${esc(E.weaponOf(f).name)} · ${Object.values(f.gear.armor).filter(a => a.slot !== 'under').map(a => esc(a.name)).join(', ') || 'no armor'}`;
+  const champNote = G.recover ? `<p class="small dn">${esc(G.champ.name)} is recovering (${G.recover} day${G.recover > 1 ? 's' : ''}) and rests today.</p>` : '';
+  return `<section><h2>Plan day ${G.day}</h2>
+  <div class="card mainbout"><h3>Main bout: ${boss ? `the boss, ${esc(E.fullName(G.boss))}` : `${esc(A.n)}, bout ${G.bout + 1} of ${A.bouts}`}</h3>
+    ${G.obj && !boss ? `<p class="small"><b>Objective:</b> ${OBJ[G.obj.id]} · +${G.obj.reward} scrap</p>` : ''}${G.buffs.drug || G.buffs.stim || G.buffs.hype ? `<p class="small"><b>Today:</b> ${[G.buffs.drug && 'the boss is drugged', G.buffs.stim && 'your fighter starts stimmed', G.buffs.hype && 'the crowd is on your side'].filter(Boolean).join(' · ')}</p>` : ''}
+    <p class="small muted">You control the main bout. Winning it moves you toward the boss.</p>
+    <div class="pick">${cand.map(f => `<button class="${P.main === f.id ? 'go' : ''}" data-main="${f.id}">${f === G.champ ? '★ ' : ''}${esc(f.name)} <small>Lv ${lvl100(f)} · ${gearLine(f)}</small></button>`).join('')}<button class="${!P.main ? 'go' : ''}" data-main="">Nobody: rest day <small>No main bout. The day still passes.</small></button></div>
+    ${champNote}${P.main ? (w => w.length ? `<p class="small dn">Check: ${w.join(', ')}.</p>` : '')(warnings(allF().find(f => f.id === P.main))) : ''}
+  </div>
+  <h3 class="sub">Everyone else</h3>
+  ${G.champ.id !== P.main ? `<div class="card prow"><div><b>★ ${esc(G.champ.name)}</b> <span class="small muted">${G.recover ? 'recovering' : 'resting'}${alive().some(f => P.jobs[f.id] === 'spar') ? ', sparring with draftees' : ''}</span></div></div>` : ''}
+  ${alive().filter(f => f.id !== P.main).map(f => { const j = P.jobs[f.id], w = warnings(f); return `<div class="card prow"><div class="pr-top"><b>${esc(E.fullName(f))}</b> <span class="small muted">Lv ${lvl100(f)} · ${gearLine(f)}${f.quirk ? ' · ' + esc(E.QUIRKS[f.quirk][0]) : ''}</span>${w.length ? `<span class="small dn"> · ${w.join(', ')}</span>` : ''}${f.recover ? `<span class="small dn"> · hurt: ${f.recover} day${f.recover > 1 ? 's' : ''}</span>` : ''}</div>
+    <div class="row jobs">${Object.entries(JOBS).map(([k, [n, d]]) => `<button class="${j === k ? 'go' : ''}" data-job="${f.id}|${k}" title="${esc(d)}" ${(!healthy(f) && k !== 'rest') || (k === 'spar' && (P.main === G.champ.id || G.recover)) ? 'disabled' : ''}>${n}</button>`).join('')}</div>
+    ${j === 'under' ? `<div class="row styles"><span class="small">Style:</span>${Object.entries(STYLES).map(([k, [n, d]]) => `<button class="mini ${f.style === k ? 'go' : ''}" data-style="${f.id}|${k}" title="${esc(d)}">${n}</button>`).join('')}<span class="small muted">${esc(STYLES[f.style][1])}</span></div>` : ''}</div>`; }).join('') || '<p class="muted small">No draftees. Recruit in the Stable: the Holding Pen always has free ones.</p>'}
+  ${fwd('arena', P.main ? 'To the arena' : 'Run the day')}</section>`;
+}
+
+// ---------- 4. arena ----------
+function snapPre(f) { return { sk: JSON.parse(JSON.stringify(f.skills)), str: f.str, agi: f.agi, end: f.end, body: JSON.parse(JSON.stringify(f.body)), mv: JSON.parse(JSON.stringify(f.mv || {})), known: E.MOVES.filter(m => E.knows(f, m)).map(m => m.id), blood: f.blood }; }
+function goArena() {
+  const P = ensurePlan();
+  G.today = { day: G.day, main: null, under: [], other: [], scrap0: G.scrap };
+  for (const f of alive()) {
+    const j = P.jobs[f.id]; if (j === 'main') continue;
+    if (j === 'under' && healthy(f)) G.today.under.push(runUnder(f));
+    else if (j === 'spar' || j === 'train') { const pre = snapPre(f), cu = catchUp(f), mult = j === 'spar' ? 1.2 : .5; for (const s of E.SKILLS) E.addXp(f, s, E.xpFor(f.skills[s].lvl) * mult * cu); G.today.other.push(buildReport(f, null, pre, { job: j })); }
+  }
+  G.stable = G.stable.filter(f => !f.dead);
+  G.phase = 'arena';
+  if (P.main) { startFight(P.main); return; }
+  G.phase = 'evening'; save(); render(); window.scrollTo(0, 0);
+}
+const catchUp = f => E.clamp(1 + (lvl100(G.champ) - lvl100(f)) / 25, 1, 3);
+function runUnder(d) {
+  const A = ARENAS[G.arena], pre = snapPre(d);
+  const foe = adjust(uniq(G.arena === 0 ? E.genFighter(0, { weak: true }) : E.genFighter(tierOf(G.arena), { career: true })), G.arena ? dif().foe : 0);
+  let st = null, sf = null;
+  if (A.tut) { st = d.gear; sf = foe.gear; d.gear = { weapon: null, shield: null, armor: { under: st.armor.under } }; foe.gear = { weapon: null, shield: null, armor: {} }; }
+  const pol = new Map([[d, d.style === 'reckless' || d.style === 'hunter' ? 'never' : 'hurt']]);
+  const Fx = E.newFight(d, foe, { yieldPolicy: pol, rep: G.rep, playerSide: d, xpScale: (A.tut ? .4 : 1) * catchUp(d), noDeath: A.tut });
+  let n = 0; while (!Fx.over && n++ < 40) E.autoRound(Fx);
+  if (st) { d.gear = st; foe.gear = sf; }
+  const won = Fx.winner === d, loot = []; let fate = '', purse = 0;
+  if (won) {
+    purse = Math.round(A.purse * (d.style === 'showboat' ? .7 : .5)); G.scrap += purse;
+    if (foe.dead) fate = 'killed in the ring';
+    else if (d.style === 'hunter' || d.quirk === 'bloodthirsty') { foe.dead = true; addGhost(foe); fate = 'sacrificed'; const best = E.SKILLS.slice().sort((a, b) => foe.skills[b].lvl - foe.skills[a].lvl)[0]; E.addXp(d, best, (E.totalXp(foe.skills[best].lvl) + foe.skills[best].xp) * .15); }
+    else { fate = 'spared'; foe.memory = { hitsTaken: Fx.hits.get(foe).slice(-30) }; G.records[foe.id] = { f: foe, rel: 'debt', last: `spared by ${d.name} in ${A.n}`, tier: G.arena, seasons: 0 }; }
+    if (!A.tut && R() < .5) { const items = [foe.gear.weapon, foe.gear.shield, ...Object.values(foe.gear.armor).filter(a => a.slot !== 'under')].filter(Boolean); if (items.length) { const it = E.pick(items); it.dur = it.maxDur; G.inv.push(it); loot.push(it); } }
+  } else {
+    purse = 3; G.scrap += 3;
+    if (!d.dead && !A.tut) { const spare = (Fx.end === 'yielded' && R() < .7) || E.enemySpares(foe, G.rep); if (!spare) { d.dead = true; d.deathHow = 'executed'; } }
+    fate = d.dead ? 'died' : 'lost';
+    if (!d.dead) G.records[foe.id] = G.records[foe.id] || { f: foe, rel: 'rival', last: `beat ${d.name} in ${A.n}`, tier: G.arena, seasons: 0 };
+  }
+  const sev = E.severity(d);
+  const rep = buildReport(d, Fx, pre, { opp: foe, won, fate, loot, purse });
+  if (d.dead) G.fallen.push(`${E.fullName(d)} (${d.wins}–${d.losses}, undercard in ${A.n})`);
+  else {
+    rep.lasting = E.heal(d);
+    const days = won ? (sev > 1.3 ? Math.round(sev) : 0) : Math.max(1, Math.round(sev * 1.4));
+    if (days) { d.recover = days + 1; rep.recovery = days; }
+    for (const it of [d.gear.weapon, d.gear.shield, ...Object.values(d.gear.armor)]) if (it) it.dur = it.maxDur;
+    if (d.corrupt) { d.instab = (d.instab || 0) + 20; if (d.instab >= 100) { d.dead = true; G.stable = G.stable.filter(x => x !== d); addGhost(d); rep.notes.push(`${esc(d.name)} comes apart after the fight and seeps back into the walls.`); } }
+  }
+  (G.hist = G.hist || []).push({ d: G.day, a: A.n, me: d.name, champ: false, foe: foe.name, boss: false, won, end: Fx.end, r: Fx.round || 1 });
+  return rep;
+}
+
+// ---------- reports ----------
+function woundsOf(pre, post) {
+  const out = [];
+  for (const p of E.BODY) {
+    const a = pre[p.id], b = post[p.id]; if (!a || !b || a.gone) continue;
+    if (b.gone) { if (!p.parent || !post[p.parent].gone || pre[p.parent].gone) out.push([3, `Lost the ${p.name}`]); continue; }
+    if (b.torn && !a.torn) out.push([3, 'Torn throat']);
+    if (b.fractured && !a.fractured) out.push([2, `Broken ${p.boneName}`]);
+    if (b.mangled && !a.mangled) out.push([2, `Ruined ${p.name}`]);
+    for (const k in b.organs) if (b.organs[k].hp < a.organs[k].hp * .8 - .5) out.push([b.organs[k].hp <= 0 ? 3 : 2, `${{ heart: 'Heart', lungs: 'Lung', gut: 'Gut', brain: 'Brain', throat: 'Windpipe' }[k]} damaged`]);
+    const r = Math.max(0, b.hp) / b.max, r0 = Math.max(0, a.hp) / a.max;
+    if (!b.fractured && !b.mangled && r < r0 - .05) out.push([r < .5 ? 2 : 1, `${r < .5 ? 'Deep wound' : 'Cuts and bruises'}: ${p.name}`]);
+  }
+  return out.sort((x, y) => y[0] - x[0]);
+}
+function buildReport(f, Fx, pre, x) {
+  x = x || {};
+  const g = Fx ? Fx.gains.get(f) || {} : {}, st = Fx ? Fx.stat.get(f) : null;
+  const xp = E.SKILLS.map(s => { const a = pre.sk[s], b = f.skills[s]; const gained = Fx ? Math.round(g[s] || 0) : Math.round(E.totalXp(b.lvl) + b.xp - E.totalXp(a.lvl) - a.xp); return { s, gained, from: a.lvl, to: b.lvl, p0: Math.round(Math.min(100, a.xp / E.xpFor(a.lvl) * 100)), p1: Math.round(Math.min(100, b.xp / E.xpFor(b.lvl) * 100)) }; });
+  const attrs = ['str', 'agi', 'end'].map(k => ({ k: k.toUpperCase(), from: pre[k], to: f[k] })).filter(a => a.to !== a.from);
+  const moves = Object.keys(f.mv || {}).filter(id => E.MOVE[id] && (f.mv[id].lvl || 1) > ((pre.mv[id] || {}).lvl || 1)).map(id => ({ n: E.MOVE[id].name, from: (pre.mv[id] || {}).lvl || 1, to: f.mv[id].lvl }));
+  const newMoves = E.MOVES.filter(m => E.knows(f, m) && !pre.known.includes(m.id)).map(m => m.name + (E.fits(f, m) ? '' : ' (needs a different weapon)'));
+  return { id: f.id, name: E.fullName(f), champ: f === G.champ, job: x.job || (x.main ? 'main' : 'under'), style: f.style, opp: x.opp ? { name: E.fullName(x.opp), lvl: lvl100(x.opp), weapon: E.weaponOf(x.opp).name, wounds: Fx ? woundsOf(x.oppPre || {}, x.opp.body).length : 0 } : null,
+    won: x.won, fate: x.fate || '', end: Fx ? Fx.end : '', rounds: Fx ? Fx.round || 1 : 0, dead: !!f.dead,
+    stats: st ? { swings: st.swings, hits: st.hits, dealt: Math.round(st.dealt), taken: Math.round(st.taken), crits: st.crits, dodged: st.dodged, blocked: st.blocked, blood: Math.round(100 - f.blood), combos: Fx.ev.filter(v => v.k === 'combo' && v.by === f.id).length } : null,
+    xp, attrs, moves, newMoves, wounds: Fx ? woundsOf(pre.body, f.body) : [], lasting: [], loot: (x.loot || []).map(i => i.name), purse: x.purse || 0, tally: x.tally || [], notes: x.notes || [], recovery: 0, log: Fx ? Fx.log.map(l => l.s) : [] };
+}
+function reportHtml(r, big) {
+  const res = r.job === 'spar' ? 'Sparred with the champion' : r.job === 'train' ? 'Trained alone' : r.dead ? 'Died' : r.won ? 'Won' : 'Lost';
+  const cls = r.job === 'spar' || r.job === 'train' ? '' : r.dead ? 'dead' : r.won ? 'win' : 'loss';
+  const xps = r.xp.filter(x => x.gained > 0 || x.to > x.from);
+  return `<div class="card rep ${cls} ${big ? 'mainrep' : ''}"><div class="rhead"><h3>${r.champ ? '★ ' : ''}${esc(r.name)}</h3><span class="rres">${res}</span></div>
+  ${r.opp ? `<p class="small muted">vs ${esc(r.opp.name)} (Lv ${r.opp.lvl}, ${esc(r.opp.weapon)}) · ${esc(r.end === 'yielded' ? (r.won ? 'they yielded' : 'yielded') : r.end)} after ${r.rounds} round${r.rounds > 1 ? 's' : ''}${r.fate ? ` · ${esc(r.fate)}` : ''}${r.style && !r.champ && r.job === 'under' ? ` · ${STYLES[r.style][0]} style` : ''}</p>` : ''}
+  ${r.stats ? `<div class="rstats">${[['Swings', r.stats.swings], ['Hits', r.stats.hits], ['Accuracy', r.stats.swings ? Math.round(r.stats.hits / r.stats.swings * 100) + '%' : '–'], ['Damage dealt', r.stats.dealt], ['Damage taken', r.stats.taken], ['Crits', r.stats.crits], ['Combos', r.stats.combos], ['Dodged', r.stats.dodged], ['Blocked', r.stats.blocked], ['Blood lost', r.stats.blood + '%']].map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>` : ''}
+  ${r.tally.length || r.purse ? `<div class="tally">${r.purse ? `<div class="tl"><span>Purse</span><b>+${r.purse} scrap</b></div>` : ''}${r.tally.map(l => `<div class="tl"><span>${l[0]}</span><b>${l[1]}</b></div>`).join('')}</div>` : ''}
+  ${r.dead ? '' : `${xps.length ? `<h4>Experience</h4><div class="xpb">${xps.map(x => `<div class="xr"><span>${SKL[x.s]}</span><div class="bar"><i data-to="${x.to > x.from ? 100 : x.p1}" style="width:${x.p0}%"></i></div><b>${x.to > x.from ? `${x.from} → ${x.to} <span class="lvup">▲</span>` : x.to}<small> +${x.gained} xp</small></b></div>`).join('')}</div>` : '<p class="small muted">No experience gained.</p>'}
+  ${r.attrs.length ? `<p class="small"><b>Attributes:</b> ${r.attrs.map(a => `${a.k} ${a.from} → <b class="up">${a.to}</b>`).join(' · ')}</p>` : ''}
+  ${r.newMoves.length || r.moves.length ? `<div class="news">${r.newMoves.map(n => `<div class="nw"><b>NEW MOVE: ${esc(n)}!</b></div>`).join('')}${r.moves.map(m => `<div class="nw lite">${esc(m.n)}: Lv ${m.from} → ${m.to}</div>`).join('')}</div>` : ''}`}
+  ${r.wounds.length ? `<h4>Injuries this fight</h4><ul class="wl">${r.wounds.map(([s, t]) => `<li class="w${s}">${esc(t)}</li>`).join('')}</ul>` : r.opp && !r.dead ? '<p class="small"><b>Unhurt.</b></p>' : ''}
+  ${r.lasting && r.lasting.length ? `<p class="small"><b>Lasting:</b> ${r.lasting.map(esc).join(', ')}</p>` : ''}
+  ${r.recovery ? `<p class="small dn"><b>Out for ${r.recovery} day${r.recovery > 1 ? 's' : ''}.</b></p>` : ''}
+  ${r.loot.length ? `<p class="small"><b>Took:</b> ${r.loot.map(esc).join(', ')} (in your lockup)</p>` : ''}
+  ${r.notes.length ? r.notes.map(n => `<p class="small">${n}</p>`).join('') : ''}
+  ${r.log.length ? `<details class="rlog"><summary>Fight log (${r.log.length} lines)</summary><div>${r.log.map(l => `<p>${esc(l)}</p>`).join('')}</div></details>` : ''}</div>`;
+}
+
+// ---------- 5. evening ----------
+function renderEvening() {
+  const T = G.today || { under: [], other: [] }, all = [T.main, ...T.under].filter(Boolean);
+  const wins = all.filter(r => r.won).length, deaths = all.filter(r => r.dead).length, earned = G.scrap - (T.scrap0 || G.scrap);
+  setTimeout(() => { for (const i of document.querySelectorAll('.xpb i[data-to]')) i.style.width = i.dataset.to + '%'; }, 400);
+  return `<section><h2>Evening, day ${G.day}</h2>
+  <div class="esum"><div><span>Bouts</span><b>${all.length}</b></div><div><span>Wins</span><b>${wins}</b></div><div><span>Scrap</span><b>${earned >= 0 ? '+' : ''}${earned}</b></div><div><span>Deaths</span><b class="${deaths ? 'dn' : ''}">${deaths}</b></div></div>
+  ${T.main ? `<h3 class="sub">Main bout</h3>${reportHtml(T.main, true)}` : '<p class="muted">No main bout today.</p>'}
+  ${T.under.length ? `<h3 class="sub">Undercard</h3><div class="rgrid2">${T.under.map(r => reportHtml(r)).join('')}</div>` : ''}
+  ${T.other.length ? `<h3 class="sub">Training</h3><div class="rgrid2">${T.other.map(r => reportHtml(r)).join('')}</div>` : ''}
+  ${(T.notes || []).length ? `<div class="card notes">${T.notes.map(n => `<p>${n}</p>`).join('')}</div>` : ''}
+  <p class="phasego-row"><button class="go big phasego" data-act="endday">End the day <small>Enter</small></button></p></section>`;
+}
+function endDay() {
+  const msgs = [];
+  G.event = null;
+  dayPass(msgs);
+  const T = G.today || { under: [] };
+  G.trend = (G.trend || []).concat([{ day: G.day - 1, scrap: G.scrap, champ: lvl100(G.champ), boss: lvl100(G.boss), wins: [T.main, ...(T.under || [])].filter(r => r && r.won).length }]).slice(-14);
+  for (const f of alive()) if (f.recover > 0) f.recover--;
+  G.morningNotes = msgs; G.today = null; G.plan = null;
+  if (!G.over) refresh();
+  G.phase = 'morning'; save(); render(); window.scrollTo(0, 0);
 }
 
 // ---------- input ----------
 document.addEventListener('click', e => {
   const fr = e.target.closest('[data-fbr]'); if (fr) { FB.rating = +fr.dataset.fbr; return overlay(); }
+  if (advResolve && e.target.closest('#msg,#stage')) { if (!finishType()) advResolve(); return; }
+  const pb = e.target.closest('[data-phase],[data-stab],[data-main],[data-job],[data-style]');
+  if (pb) { const d2 = pb.dataset; audio();
+    if (d2.phase) { if (d2.phase === 'arena') return goArena(); G.phase = d2.phase; flash = ''; save(); render(); window.scrollTo(0, 0); return; }
+    if (d2.stab) { G.stab = d2.stab; flash = ''; return render(); }
+    if ('main' in d2) { ensurePlan().main = d2.main || null; ensurePlan(); save(); return render(); }
+    if (d2.job) { const [id, j] = d2.job.split('|'); ensurePlan().jobs[id] = j; save(); return render(); }
+    if (d2.style) { const [id, st] = d2.style.split('|'); const f = allF().find(x => x.id === id); if (f) f.style = st; save(); return render(); }
+  }
   const b = e.target.closest('[data-act],[data-diff],[data-set],[data-place],[data-coach]'); if (!b) return;
   const d = b.dataset; audio();
   if (d.coach) { META.seen[d.coach] = true; saveMeta(); document.querySelectorAll('.coached').forEach(x => x.classList.remove('coached')); return coach(); }
@@ -2260,6 +2529,8 @@ document.addEventListener('click', e => {
   if (a === 'feedback') { modal = 'feedback'; return overlay(); }
   if (a === 'fbcopy') { const t = feedbackBody(); try { navigator.clipboard.writeText(t).then(() => toast('Feedback copied.'), () => toast('Copy failed. Select the text in the summary instead.')); } catch (er) { toast('Copy failed.'); } return; }
   if (a === 'menu') { modal = modal === 'menu' ? null : 'menu'; return overlay(); }
+  if (a === 'log') { modal = 'log'; overlay(); const l = document.querySelector('.loglist'); if (l) l.scrollTop = l.scrollHeight; return; }
+  if (a === 'endday') return endDay();
   if (a === 'codexm') { modal = 'codex'; return overlay(); }
   if (a === 'close') { modal = null; overlay(); return coach(); }
   if (a === 'skipfight') { modal = null; overlay(); return skip(); }
@@ -2278,19 +2549,20 @@ document.addEventListener('keydown', e => {
   if (ov) { if (/^[1-9]$/.test(k)) { const bs = [...ov.querySelectorAll('button:not([disabled])')]; const btn = bs[+k - 1]; if (btn) { btn.click(); e.preventDefault(); } } return; }
   if (k === ' ' || k === 'Enter') {
     if (vsResolve) { vsResolve(); e.preventDefault(); return; }
-    if (view === 'game' && G.screen === 'fight') { if (finishType()) { e.preventDefault(); return; } if (playing) { ffwd = true; e.preventDefault(); return; } const g = document.querySelector('#verdict .go'); if (g) { g.click(); e.preventDefault(); } return; }
-    if (view === 'game' && G.screen === 'results') { $('[data-act="resdone"]').click(); e.preventDefault(); }
+    if (view === 'game' && G.screen === 'fight') { if (finishType()) { e.preventDefault(); return; } if (advResolve) { advResolve(); e.preventDefault(); return; } if (playing) { ffwd = true; e.preventDefault(); return; } const g = document.querySelector('#verdict .go'); if (g) { g.click(); e.preventDefault(); } return; }
+    if (view === 'game' && G.screen === 'hub') { const g = document.querySelector('.phasego'); if (g && k === 'Enter') { g.click(); e.preventDefault(); } }
     return;
   }
   if (view !== 'game' || !G) return;
   if (G.screen === 'fight') {
     if (/^[1-5]$/.test(k)) { const bs = [...document.querySelectorAll('[data-mv-use]')]; const btn = bs[+k - 1]; if (btn && !btn.disabled) { btn.click(); e.preventDefault(); } return; }
+    if (k === 'l') { modal = modal === 'log' ? null : 'log'; overlay(); return; }
     if (k === 'q' || k === 'e') { const sel = $('#aimSel'); if (!sel) return; const n = sel.options.length; sel.selectedIndex = (sel.selectedIndex + (k === 'e' ? 1 : n - 1)) % n; aim = sel.value; renderCmds(); e.preventDefault(); }
     return;
   }
   if (G.screen === 'hub') {
-    if (/^[1-7]$/.test(k)) { G.place = PLACES[+k - 1][0]; flash = ''; render(); window.scrollTo(0, 0); e.preventDefault(); return; }
-    if ((k === '[' || k === ']') && G.place === 'armory') { const L = allF(), i = L.findIndex(f => f.id === G.sel); G.sel = L[(i + (k === ']' ? 1 : L.length - 1)) % L.length].id; render(); }
+    if (/^[1-6]$/.test(k) && G.phase === 'stable') { G.stab = STABS[+k - 1][0]; flash = ''; render(); e.preventDefault(); return; }
+    if ((k === '[' || k === ']') && G.phase === 'stable' && (G.stab || 'armory') === 'armory') { const L = allF(), i = L.findIndex(f => f.id === G.sel); G.sel = L[(i + (k === ']' ? 1 : L.length - 1)) % L.length].id; render(); }
   }
 });
 document.addEventListener('pointerdown', () => { if (!AC) { audio(); music(); } }, { once: true });
